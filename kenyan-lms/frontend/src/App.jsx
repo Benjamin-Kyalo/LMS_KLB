@@ -3,6 +3,8 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { LowBandwidthProvider } from "./context/LowBandwidthContext";
+import InteractionEnhancements from "./components/InteractionEnhancements";
+import GlobalSearch from "./components/GlobalSearch";
 const ErrorBoundary = lazy(() => import("./components/ErrorBoundary"));
 const ProtectedRoute = lazy(() => import("./components/ProtectedRoute"));
 const RoleHome = lazy(() => import("./components/RoleHome"));
@@ -80,6 +82,10 @@ const PortalFees = lazy(() => import("./pages/PortalFees"));
 const PortalRemediation = lazy(() => import("./pages/PortalRemediation"));
 const PortalMastery = lazy(() => import("./pages/PortalMastery"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const CalendarPage = lazy(() => import("./pages/CalendarPage"));
+const StudyPlanner = lazy(() => import("./pages/StudyPlanner"));
+const SavedResources = lazy(() => import("./pages/SavedResources"));
+const TeacherWorkspaceHome = lazy(() => import("./pages/TeacherWorkspaceHome"));
 import { CAPABILITIES, ROLE_GROUPS } from "./utilities/roles";
 
 function Guard({ roles, capability, children }) {
@@ -133,6 +139,8 @@ export default function App() {
           <LowBandwidthProvider>
           <BrowserRouter>
             <a className="skip-link" href="#main-content">Skip to main content</a>
+            <InteractionEnhancements />
+            <GlobalSearch />
             <RouteFrame>
               <Suspense fallback={<div className="panel panel-pad">Loading…</div>}>
               <Routes>
@@ -165,8 +173,10 @@ export default function App() {
               {/* Staff and administration portal */}
               <Route path="/admin" element={<Guard roles={ROLE_GROUPS.STAFF} capability={CAPABILITIES.ADMIN_ACCESS}><DashboardLayout /></Guard>}>
                 <Route index element={<Dashboard />} />
+                <Route path="teacher-workspace" element={<Guard roles={[...ROLE_GROUPS.STAFF, "CUSTOM"]} capability={CAPABILITIES.TEACHERS_MANAGE}><TeacherWorkspaceHome /></Guard>} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="notifications" element={<Guard><NotificationCentre /></Guard>} />
+                <Route path="calendar" element={<Guard roles={ROLE_GROUPS.STAFF}><CalendarPage /></Guard>} />
 
                 <Route path="school" element={<Guard roles={ROLE_GROUPS.ADMIN} capability={CAPABILITIES.ACADEMICS_MANAGE}><SchoolProfile /></Guard>} />
                 <Route path="appearance" element={<Guard roles={ROLE_GROUPS.ADMIN} capability={CAPABILITIES.APPEARANCE_MANAGE}><AppearanceManager /></Guard>} />
@@ -255,6 +265,9 @@ export default function App() {
                 <Route path="communications" element={<PortalCommunications />} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="notifications" element={<Guard><NotificationCentre /></Guard>} />
+                <Route path="calendar" element={<Guard roles={ROLE_GROUPS.PORTAL}><CalendarPage /></Guard>} />
+                <Route path="study-plan" element={<Guard roles={ROLE_GROUPS.PORTAL}><StudyPlanner /></Guard>} />
+                <Route path="saved-resources" element={<Guard roles={ROLE_GROUPS.PORTAL}><SavedResources /></Guard>} />
                 <Route path="offline" element={<LowBandwidth />} />
               </Route>
 

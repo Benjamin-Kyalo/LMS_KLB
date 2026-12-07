@@ -76,6 +76,29 @@ class LessonProgress(InstitutionScopedModel):
         indexes = [models.Index(fields=["institution", "learner", "status"])]
 
 
+class StudyPlanItem(InstitutionScopedModel):
+    """A learner-owned task or weekly study goal."""
+
+    STATUS_CHOICES = [("PLANNED", "Planned"), ("IN_PROGRESS", "In progress"), ("DONE", "Done")]
+    PRIORITY_CHOICES = [("LOW", "Low"), ("NORMAL", "Normal"), ("HIGH", "High")]
+
+    learner = models.ForeignKey("learners.Learner", on_delete=models.CASCADE, related_name="study_plan_items")
+    title = models.CharField(max_length=180)
+    notes = models.TextField(blank=True)
+    due_date = models.DateField(null=True, blank=True, db_index=True)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="PLANNED", db_index=True)
+    priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default="NORMAL")
+    subject = models.ForeignKey("institutions.Subject", on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey("accounts.User", on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ["status", "due_date", "created_at"]
+        indexes = [models.Index(fields=["institution", "learner", "status", "due_date"])]
+
+    def __str__(self):
+        return f"{self.learner} — {self.title}"
+
+
 class Assignment(InstitutionScopedModel):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="assignments")
     lesson = models.ForeignKey(Lesson, on_delete=models.SET_NULL, null=True, blank=True, related_name="assignments")

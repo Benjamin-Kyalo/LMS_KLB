@@ -16,14 +16,14 @@ from apps.core.notification_copy import notification_copy
 from apps.core.permissions import staff_or_capability_permission
 from apps.core.viewsets import InstitutionScopedQuerysetMixin, StaffWriteMixin
 from apps.courses.models import (
-    Assignment, Course, Lesson, LessonProgress, Module, Submission,
+    Assignment, Course, Lesson, LessonProgress, Module, StudyPlanItem, Submission,
     SubmissionAttempt, SubmissionCriterionScore,
 )
 from apps.courses.serializers import (
     AssignmentSerializer, CourseSerializer, GradeSubmissionSerializer,
     GradeWithRubricSerializer, LessonProgressSerializer, LessonSerializer,
     MarkLessonCompleteSerializer, ModuleSerializer, ResubmitSerializer,
-    SubmissionSerializer, is_staff_user,
+    StudyPlanItemSerializer, SubmissionSerializer, is_staff_user,
 )
 from apps.learners.models import LearnerGuardian
 
@@ -136,11 +136,69 @@ class LessonProgressViewSet(InstitutionScopedQuerysetMixin, viewsets.ModelViewSe
         return Response(LessonProgressSerializer(progress).data)
 
 
+class StudyPlanItemViewSet(InstitutionScopedQuerysetMixin, viewsets.ModelViewSet):
+    """Personal learner planner; guardians can read linked learners' plans."""
+
+    serializer_class = StudyPlanItemSerializer
+    filterset_fields = ["learner", "status", "priority", "due_date", "subject"]
+    search_fields = ["title", "notes", "subject__name"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("learner__user", "subject")
+        user = self.request.user
+        if is_staff_user(user):
+            return queryset
+        if user.role == "GUARDIAN":
+            learner_ids = LearnerGuardian.objects.filter(
+                guardian__user=user, is_verified=True, can_view_academics=True,
+            ).values_list("learner_id", flat=True)
+            return queryset.filter(learner_id__in=learner_ids)
+        return queryset.filter(learner__user=user)
+
+    def perform_create(self, serializer):
+        user = self.request.user
+        if user.role == "GUARDIAN":
+            raise PermissionDenied("Guardians can view a learner's plan but cannot edit it.")
+        if is_staff_user(user):
+            learner = serializer.validated_data.get("learner")
+            if learner is None:
+                raise ValidationError({"learner": "Choose a learner for this plan item."})
+        else:
+            learner = getattr(user, "learner_profile", None)
+            if learner is None:
+                raise ValidationError("Your account is not linked to a learner profile.")
+        serializer.save(learner=learner, institution=learner.institution, created_by=user)
+
+    def perform_update(self, serializer):
+        if self.request.user.role == "GUARDIAN":
+            raise PermissionDenied("Guardians can view a learner's plan but cannot edit it.")
+        if is_staff_user(self.request.user):
+            serializer.save()
+        else:
+            learner = getattr(self.request.user, "learner_profile", None)
+            if learner is None or serializer.instance.learner_id != learner.pk:
+                raise PermissionDenied("You may only update your own study plan.")
+            requested_learner = serializer.validated_data.get("learner", learner)
+            if requested_learner.pk != learner.pk:
+                raise PermissionDenied("You may only update your own study plan.")
+            serializer.save(learner=learner, institution=learner.institution)
+
+    def perform_destroy(self, instance):
+        if self.request.user.role == "GUARDIAN":
+            raise PermissionDenied("Guardians can view a learner's plan but cannot edit it.")
+        if not is_staff_user(self.request.user):
+            learner = getattr(self.request.user, "learner_profile", None)
+            if learner is None or instance.learner_id != learner.pk:
+                raise PermissionDenied("You may only delete your own study plan.")
+        instance.delete()
+
+
 class AssignmentViewSet(StaffWriteMixin, InstitutionScopedQuerysetMixin, viewsets.ModelViewSet):
     capability = Capabilities.COURSES_MANAGE
     queryset = Assignment.objects.select_related("course")
     serializer_class = AssignmentSerializer
     filterset_fields = ["course", "is_published"]
+    search_fields = ["title", "instructions", "course__title"]
 
     def perform_create(self, serializer):
         serializer.save(institution=self.request.user.institution, created_by=self.request.user)

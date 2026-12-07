@@ -3,7 +3,9 @@ import { useMemo, useState } from "react";
 // Shared client-side search and pagination for admin lists. The API already
 // returns institution-scoped records; this only shapes how they are displayed.
 export default function useTableControls(rows) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => (
+    typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("search") || ""
+  ));
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 

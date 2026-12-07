@@ -245,6 +245,7 @@ class ContentResource(TimeStampedModel):
     def __str__(self):
         return self.title
 
+
     def build_embed_url(self):
         """Build the only iframe URL the frontend is allowed to render."""
         if self.delivery != ResourceDelivery.EMBED or not self.embed_provider_id:
@@ -276,6 +277,24 @@ class ContentResource(TimeStampedModel):
                 errors["embed_source_url"] = "Enter a valid HTTPS video URL for the selected provider."
         if errors:
             raise ValidationError(errors)
+
+
+class SavedResource(TimeStampedModel):
+    """A private saved-resource bookmark owned by one account."""
+
+    user = models.ForeignKey("accounts.User", on_delete=models.CASCADE, related_name="saved_resources")
+    resource = models.ForeignKey(ContentResource, on_delete=models.CASCADE, related_name="saved_by")
+    collection_name = models.CharField(max_length=100, default="Saved resources")
+    note = models.CharField(max_length=280, blank=True)
+
+    class Meta:
+        ordering = ["collection_name", "-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "resource"], name="content_unique_saved_resource_per_user")
+        ]
+
+    def __str__(self):
+        return f"{self.user} saved {self.resource}"
 
 
 class Exercise(TimeStampedModel):

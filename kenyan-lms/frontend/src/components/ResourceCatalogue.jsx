@@ -6,6 +6,7 @@ import ResourceDetail from "./ResourceDetail";
 import ResourceFilters from "./ResourceFilters";
 import RollingLabel from "./RollingLabel";
 import { readableError } from "../utilities/errorCopy";
+import { Link, useLocation } from "react-router-dom";
 
 function dotted(source, path, fallback = "") {
   const found = String(path).split(".").reduce((value, key) => value?.[key], source);
@@ -45,12 +46,14 @@ export default function ResourceCatalogue({
 }) {
   const Heading = headingLevel === "h2" ? "h2" : "h1";
   const { content } = useSiteContent();
+  const location = useLocation();
   const uiCopy = ui || content.publicPages?.library?.ui || {};
   const text = (key, fallback) => dotted(uiCopy, key, fallback);
   const [selected, setSelected] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const facets = useResource("/content/facets/");
-  const catalogue = usePagedResource(endpoint, { pageSize: 12, sort: "title" });
+  const searchFromUrl = new URLSearchParams(location.search).get("keyword") || "";
+  const catalogue = usePagedResource(endpoint, { pageSize: 12, sort: "title", query: searchFromUrl });
   const endpointPath = String(endpoint || "");
   const internal = endpointPath.includes("/content/portal/");
   const internalLibrary = endpointPath.includes("/content/portal/resources/");
@@ -117,6 +120,7 @@ export default function ResourceCatalogue({
             ? <RollingLabel>{text("refreshing", "Refreshing…")}</RollingLabel>
             : <RollingLabel>{text("refresh", "Refresh")}</RollingLabel>}
         </button>
+        {internal && <Link className="button-link ghost" to="/portal/saved-resources">Saved resources</Link>}
       </div>
 
       {facets.error && (
@@ -152,7 +156,7 @@ export default function ResourceCatalogue({
       ) : (
         <div className="resource-grid">
           {catalogue.results.map((resource) => (
-            <ResourceCard key={resource.id} resource={resource} onSelect={setSelected} ui={uiCopy} />
+            <ResourceCard key={resource.id} resource={resource} onSelect={setSelected} ui={uiCopy} allowSave={internal} />
           ))}
         </div>
       )}

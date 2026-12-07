@@ -142,6 +142,7 @@ class OnboardingProfile(TimeStampedModel):
     def __str__(self):
         return f"Onboarding: {self.user.username}"
 
+
     @property
     def is_complete(self):
         role = self.user.role
@@ -185,6 +186,18 @@ class OnboardingProfile(TimeStampedModel):
             self.completed_at = timezone.now()
             self.save(update_fields=["completed_at", "updated_at"])
         return self.completed_at
+
+
+class DashboardPreference(TimeStampedModel):
+    """Personal dashboard visibility and ordering for the signed-in user."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="dashboard_preference"
+    )
+    layout = models.JSONField(default=dict, blank=True)
+
+    def __str__(self):
+        return f"Dashboard preferences: {self.user.username}"
 
 
 @receiver(post_save, sender=User)

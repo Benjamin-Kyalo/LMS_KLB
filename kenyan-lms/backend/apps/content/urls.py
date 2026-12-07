@@ -5,6 +5,7 @@ from rest_framework.routers import DefaultRouter
 from apps.content import views
 
 router = DefaultRouter()
+router.register("saved", views.SavedResourceViewSet, basename="savedresource")
 router.register("publishers", views.PublisherInfoViewSet, basename="publisher")
 router.register("textbooks", views.DigitalTextbookViewSet, basename="digitaltextbook")
 router.register("chapters", views.ChapterViewSet, basename="chapter")

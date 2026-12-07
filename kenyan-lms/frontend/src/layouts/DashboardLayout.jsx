@@ -87,6 +87,8 @@ export default function DashboardLayout() {
       items: [
         { to: "/admin", label: copy("menus.klbAdmin.1", "Dashboard"), end: true },
         { to: "/admin/notifications", label: "Notifications" },
+        { to: "/admin/calendar", label: "Academic calendar" },
+        { to: "/admin/teacher-workspace", label: "Teacher workspace", show: isTeacher(user) || allows(CAPABILITIES.TEACHERS_MANAGE) },
       ],
     },
     {

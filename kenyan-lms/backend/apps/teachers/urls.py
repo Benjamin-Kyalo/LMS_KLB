@@ -10,4 +10,4 @@ router.register("class-assignments", views.TeacherClassAssignmentViewSet, basena
 router.register("lesson-plans", views.LessonPlanViewSet, basename="lessonplan")
 router.register("", views.TeacherViewSet, basename="teacher")
 
-urlpatterns = [path("", include(router.urls))]
+urlpatterns = [path("workspace/", views.my_workspace, name="teacher-workspace"), path("", include(router.urls))]

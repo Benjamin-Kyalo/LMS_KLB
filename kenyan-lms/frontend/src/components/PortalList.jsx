@@ -3,6 +3,7 @@ import { useList } from "../hooks/useApi";
 import DataTable from "./DataTable";
 import Modal from "./Modal";
 import RollingLabel from "./RollingLabel";
+import { useLocation } from "react-router-dom";
 
 function display(value) {
   if (value === null || value === undefined || value === "") return "—";
@@ -14,6 +15,7 @@ function display(value) {
 // Read-only list used by the learner/guardian portal. It deliberately has no
 // create, edit or delete controls: those belong to the staff admin panel.
 export default function PortalList({ title, overline, endpoint, columns, emptyHint }) {
+  const location = useLocation();
   const { data, loading, error, reload } = useList(endpoint);
   const [detail, setDetail] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -40,6 +42,8 @@ export default function PortalList({ title, overline, endpoint, columns, emptyHi
       ),
     },
   ];
+  const searchTerm = new URLSearchParams(location.search).get("search")?.trim().toLowerCase() || "";
+  const visibleData = searchTerm ? data.filter((row) => JSON.stringify(row).toLowerCase().includes(searchTerm)) : data;
 
   return (
     <section>
@@ -55,9 +59,10 @@ export default function PortalList({ title, overline, endpoint, columns, emptyHi
         </div>
       </div>
 
+      {searchTerm && <p className="muted">Search results for “{searchTerm}”.</p>}
       <DataTable
         columns={allColumns}
-        rows={data}
+        rows={visibleData}
         loading={loading}
         error={error}
         emptyTitle={`No ${title.toLowerCase()} available yet`}

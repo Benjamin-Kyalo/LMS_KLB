@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
 import { useSiteContent } from "../context/SiteContentContext";
+import { api } from "../services/api";
 import RollingLabel from "./RollingLabel";
 
 function first(...values) {
@@ -12,7 +13,7 @@ function dotted(source, path, fallback = "") {
   return typeof found === "string" && found.trim() ? found : fallback;
 }
 
-export default function ResourceCard({ resource, onSelect, ui }) {
+export default function ResourceCard({ resource, onSelect, ui, allowSave = false }) {
   const { content } = useSiteContent();
   const uiCopy = ui || content.publicPages?.library?.ui || {};
   const text = (key, fallback) => dotted(uiCopy, key, fallback);
@@ -27,6 +28,8 @@ export default function ResourceCard({ resource, onSelect, ui }) {
     ? text("downloadable", "Downloadable")
     : text("online", "Online");
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
   const [thumbFailed, setThumbFailed] = useState(false);
   const thumbnail = resource.thumbnail_url && !thumbFailed ? resource.thumbnail_url : "";
   const resourceName = resource.title || "resource";
@@ -39,6 +42,20 @@ export default function ResourceCard({ resource, onSelect, ui }) {
     setBusy(true);
     try { await onSelect(resource); }
     finally { setBusy(false); }
+  }
+
+  async function saveResource() {
+    setBusy(true);
+    setSaveMessage("");
+    try {
+      await api.post("/content/saved/", { resource: resource.id });
+      setSaved(true);
+      setSaveMessage("Saved to your resources.");
+    } catch (error) {
+      const alreadySaved = /already|unique/i.test(error.message || "");
+      if (alreadySaved) setSaved(true);
+      setSaveMessage(alreadySaved ? "This resource is already saved." : error.message || "Could not save this resource.");
+    } finally { setBusy(false); }
   }
 
   return (
@@ -83,6 +100,8 @@ export default function ResourceCard({ resource, onSelect, ui }) {
         >
           <RollingLabel>{busy ? preparingAction : viewAction}</RollingLabel>
         </button>
+        {allowSave && <button type="button" className="ghost small" onClick={saveResource} disabled={busy || saved} aria-pressed={saved}>{saved ? "Saved" : "Save resource"}</button>}
+        {saveMessage && <span className="sr-only" role="status">{saveMessage}</span>}
       </div>
     </article>
   );

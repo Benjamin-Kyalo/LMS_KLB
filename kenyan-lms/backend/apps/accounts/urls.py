@@ -18,6 +18,7 @@ urlpatterns = [
     path("logout/", views.logout, name="logout"),
     path("me/", views.me, name="me"),
     path("onboarding/me/", views.onboarding_me, name="onboarding-me"),
+    path("dashboard-preferences/", views.dashboard_preferences_me, name="dashboard-preferences-me"),
     path("password/change/", views.password_change, name="password-change"),
     path("password/reset/", views.password_reset_request, name="password-reset"),
     path("password/reset/confirm/", views.password_reset_confirm, name="password-reset-confirm"),

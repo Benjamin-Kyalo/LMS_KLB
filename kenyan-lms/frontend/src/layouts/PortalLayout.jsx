@@ -136,8 +136,11 @@ export default function PortalLayout() {
       <nav id="portal-nav" className={`portal-nav${menuOpen ? " is-open" : ""}`} aria-label={portalLabel}>
         <PortalNav to="/portal" onNavigate={closeMenu}>{navLabel("home", "Home")}</PortalNav>
         <PortalNav to="/portal/courses" onNavigate={closeMenu}>{navLabel("courses", "My courses")}</PortalNav>
+        <PortalNav to="/portal/calendar" onNavigate={closeMenu}>Academic calendar</PortalNav>
+        {learner && <PortalNav to="/portal/study-plan" onNavigate={closeMenu}>Study planner</PortalNav>}
         <PortalNav to="/portal/textbooks" onNavigate={closeMenu}>{navLabel("textbooks", "Textbook library")}</PortalNav>
         <PortalNav to="/portal/resources" onNavigate={closeMenu}>{navLabel("resources", "Resources")}</PortalNav>
+        <PortalNav to="/portal/saved-resources" onNavigate={closeMenu}>Saved resources</PortalNav>
         <PortalNav to="/portal/documents" onNavigate={closeMenu}>{navLabel("documents", "Documents")}</PortalNav>
         {learner && <PortalNav to="/portal/assignments" onNavigate={closeMenu}>{navLabel("assignments", "Assignments")}</PortalNav>}
         <PortalNav to="/portal/submissions" onNavigate={closeMenu}>{navLabel("submissions", "My submissions")}</PortalNav>

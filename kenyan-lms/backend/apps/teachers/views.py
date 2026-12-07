@@ -2,21 +2,68 @@
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import status, viewsets
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.accounts.models import OnboardingProfile
+from apps.attendance.models import AttendanceRecord
 from apps.core.audit import log_audit
 from apps.core.constants import Capabilities
 from apps.core.permissions import capability_permission
 from apps.core.viewsets import AdminWriteMixin, InstitutionScopedQuerysetMixin, StaffWriteMixin
 from apps.teachers.models import LessonPlan, Teacher, TeacherApproval, TeacherClassAssignment
+from apps.communications.models import Message
+from apps.courses.models import Assignment, Course, Submission
 from apps.teachers.serializers import (
     LessonPlanSerializer, TeacherApprovalActionSerializer, TeacherApprovalSerializer,
     TeacherClassAssignmentSerializer, TeacherCreateSerializer, TeacherSerializer,
 )
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def my_workspace(request):
+    """Return only the signed-in teacher's classes and daily work summary."""
+    teacher = getattr(request.user, "teacher_profile", None)
+    if not teacher or not request.user.institution_id:
+        return Response({"classes": [], "unread_messages": 0, "pending_submissions": 0})
+    assignments = TeacherClassAssignment.objects.filter(
+        teacher=teacher, institution_id=request.user.institution_id,
+    ).select_related("school_class", "subject", "academic_year", "term")
+    classes = []
+    for assignment in assignments:
+        courses = Course.objects.filter(
+            institution_id=request.user.institution_id, teacher=teacher, subject=assignment.subject,
+        )
+        course_ids = list(courses.values_list("id", flat=True))
+        assignment_ids = list(Assignment.objects.filter(
+            institution_id=request.user.institution_id, course_id__in=course_ids,
+        ).values_list("id", flat=True))
+        classes.append({
+            "id": assignment.pk,
+            "class_id": assignment.school_class_id,
+            "class_name": assignment.school_class.display_name,
+            "subject": assignment.subject.name,
+            "year": assignment.academic_year.name,
+            "term": assignment.term.name if assignment.term else "",
+            "is_class_teacher": assignment.is_class_teacher,
+            "learner_count": assignment.school_class.learners.filter(is_archived=False).count(),
+            "courses": list(courses.values("id", "title", "status")),
+            "attendance_records": AttendanceRecord.objects.filter(
+                institution_id=request.user.institution_id, school_class=assignment.school_class,
+            ).count(),
+            "pending_submissions": Submission.objects.filter(
+                institution_id=request.user.institution_id,
+                assignment_id__in=assignment_ids, status__in=["SUBMITTED", "RETURNED"],
+            ).count(),
+        })
+    return Response({
+        "classes": classes,
+        "unread_messages": Message.objects.filter(recipient=request.user, is_read=False).count(),
+        "pending_submissions": sum(item["pending_submissions"] for item in classes),
+    })
 
 
 class TeacherViewSet(AdminWriteMixin, InstitutionScopedQuerysetMixin, viewsets.ModelViewSet):

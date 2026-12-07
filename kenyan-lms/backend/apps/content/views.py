@@ -15,7 +15,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.content.models import (
-    Chapter, ContentAccess, ContentResource, DigitalTextbook, EmbedProvider,
+    Chapter, ContentAccess, ContentResource, DigitalTextbook, EmbedProvider, SavedResource,
     Exercise, ExerciseAttempt, Publisher, ResourceCollection,
 )
 from apps.content.serializers import (
@@ -23,7 +23,7 @@ from apps.content.serializers import (
     ContentResourcePortalSerializer, ContentResourcePublicSerializer,
     ContentResourceSerializer, DigitalTextbookSerializer, EmbedProviderSerializer,
     ExerciseAttemptSerializer, ExerciseSerializer, PublisherSerializer,
-    PublicTextbookSerializer, ResourceCollectionSerializer, TextbookDetailSerializer,
+    PublicTextbookSerializer, ResourceCollectionSerializer, SavedResourceSerializer, TextbookDetailSerializer,
 )
 from apps.core.constants import (
     ContentStatus, ResourceAccessScope, ResourceDelivery, Roles,
@@ -99,6 +99,29 @@ class ResourceCollectionViewSet(ContentWriteMixin, viewsets.ModelViewSet):
     serializer_class = ResourceCollectionSerializer
     filterset_fields = ["name"]
     search_fields = ["name", "description"]
+
+
+class SavedResourceViewSet(viewsets.ModelViewSet):
+    """Personal bookmarks; writes are limited to resources visible to the user."""
+
+    serializer_class = SavedResourceSerializer
+    permission_classes = [IsAuthenticated]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        return SavedResource.objects.filter(user=self.request.user).select_related("resource")
+
+    def perform_create(self, serializer):
+        resource = serializer.validated_data["resource"]
+        if not portal_visible_resources(self.request.user).filter(pk=resource.pk).exists():
+            raise ValidationError({"resource": "Choose a resource available to your account."})
+        serializer.save(user=self.request.user)
+
+    def perform_update(self, serializer):
+        resource = serializer.validated_data.get("resource", serializer.instance.resource)
+        if not portal_visible_resources(self.request.user).filter(pk=resource.pk).exists():
+            raise ValidationError({"resource": "Choose a resource available to your account."})
+        serializer.save(user=self.request.user)
 
 
 class EmbedProviderViewSet(ContentWriteMixin, viewsets.ModelViewSet):

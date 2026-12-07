@@ -15,7 +15,7 @@ from rest_framework import serializers
 
 from apps.content.models import (
     HOSTS_BY_KIND, Chapter, ContentAccess, ContentResource, DigitalTextbook,
-    EmbedProvider, Exercise, ExerciseAttempt, Publisher, ResourceCollection,
+    EmbedProvider, Exercise, ExerciseAttempt, Publisher, ResourceCollection, SavedResource,
     normalise_host,
 )
 from apps.core.constants import (
@@ -184,6 +184,23 @@ class ResourceCollectionSerializer(InstitutionCodeMixin, serializers.ModelSerial
         model = ResourceCollection
         fields = ["id", "name", "slug", "description", "resource_count", "created_at", "updated_at"]
         read_only_fields = ["created_at", "updated_at"]
+
+
+class SavedResourceSerializer(serializers.ModelSerializer):
+    resource_title = serializers.CharField(source="resource.title", read_only=True)
+    resource_type = serializers.CharField(source="resource.resource_type", read_only=True)
+    resource_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SavedResource
+        fields = ["id", "resource", "resource_title", "resource_type", "resource_url", "collection_name", "note", "created_at"]
+        read_only_fields = ["created_at"]
+
+    def get_resource_url(self, obj):
+        if obj.resource.file:
+            request = self.context.get("request")
+            return request.build_absolute_uri(obj.resource.file.url) if request else obj.resource.file.url
+        return obj.resource.external_url or obj.resource.build_embed_url()
 
 
 class EmbedProviderSerializer(InstitutionCodeMixin, serializers.ModelSerializer):

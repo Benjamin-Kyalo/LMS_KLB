@@ -7,7 +7,7 @@ from rest_framework import serializers
 from apps.core.permissions import is_staff_user as core_is_staff_user, same_institution
 from apps.curriculum.models import RubricCriterion
 from apps.courses.models import (
-    Assignment, Course, Lesson, LessonProgress, Module, Submission,
+    Assignment, Course, Lesson, LessonProgress, Module, StudyPlanItem, Submission,
     SubmissionAttempt, SubmissionCriterionScore,
 )
 from apps.learners.models import Learner
@@ -114,6 +114,28 @@ class LessonProgressSerializer(InstitutionCodeMixin, serializers.ModelSerializer
         if request:
             _check_related_institution(request.user, value, "learner")
             _check_own_learner(request.user, value)
+        return value
+
+class StudyPlanItemSerializer(InstitutionCodeMixin, serializers.ModelSerializer):
+    learner = serializers.PrimaryKeyRelatedField(queryset=Learner.objects.all(), required=False)
+    learner_name = serializers.CharField(source="learner.user.full_name", read_only=True)
+    subject_name = serializers.CharField(source="subject.name", read_only=True)
+
+    class Meta:
+        model = StudyPlanItem
+        fields = "__all__"
+        read_only_fields = ["institution", "created_by"]
+
+    def validate_learner(self, value):
+        request = self.context.get("request")
+        if value and request and is_staff_user(request.user):
+            _check_related_institution(request.user, value, "learner")
+        return value
+
+    def validate_subject(self, value):
+        request = self.context.get("request")
+        if value and request and not same_institution(request.user, value.institution_id):
+            raise serializers.ValidationError("Choose a subject from your institution.")
         return value
 
 

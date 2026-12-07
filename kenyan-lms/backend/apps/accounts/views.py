@@ -18,7 +18,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 
-from apps.accounts.models import AdminInvitation, CustomRole, OnboardingProfile, User
+from apps.accounts.models import AdminInvitation, CustomRole, DashboardPreference, OnboardingProfile, User
 from apps.accounts.security import (
     assert_login_allowed, invalidate_user_sessions, record_failed_login,
     record_reset_request, record_successful_login, reset_request_count,
@@ -128,6 +128,32 @@ def onboarding_me(request):
         serializer.save()
         profile = serializer.instance
     return Response(OnboardingProfileSerializer(profile).data)
+
+
+@api_view(["GET", "PUT", "PATCH"])
+@permission_classes([IsAuthenticated])
+def dashboard_preferences_me(request):
+    """Read or save only the caller's validated dashboard layout."""
+    preference = DashboardPreference.objects.filter(user=request.user).first()
+    if request.method in {"PUT", "PATCH"}:
+        if preference is None:
+            preference = DashboardPreference(user=request.user)
+        layout = request.data.get("layout", {})
+        if not isinstance(layout, dict):
+            raise ValidationError({"layout": "Dashboard layout must be an object."})
+        allowed = {
+            "overview", "quick_actions", "work_queue", "progress", "calendar",
+            "announcements", "resources", "messages", "recent_activity",
+        }
+        hidden = layout.get("hidden", [])
+        order = layout.get("order", [])
+        if not isinstance(hidden, list) or not isinstance(order, list):
+            raise ValidationError({"layout": "Hidden widgets and order must be lists."})
+        if any(not isinstance(item, str) for item in hidden + order) or set(hidden + order) - allowed:
+            raise ValidationError({"layout": "The layout contains an unknown dashboard section."})
+        preference.layout = {"hidden": list(dict.fromkeys(hidden)), "order": list(dict.fromkeys(order))}
+        preference.save()
+    return Response({"layout": preference.layout if preference else {"hidden": [], "order": []}})
 
 
 @api_view(["POST"])
