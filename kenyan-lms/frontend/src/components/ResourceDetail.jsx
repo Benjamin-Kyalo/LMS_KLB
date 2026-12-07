@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { api } from "../services/api";
+import { useSiteContent } from "../context/SiteContentContext";
 import Modal from "./Modal";
 import RollingLabel from "./RollingLabel";
+
+function dotted(source, path, fallback = "") {
+  const found = String(path).split(".").reduce((value, key) => value?.[key], source);
+  return typeof found === "string" && found.trim() ? found : fallback;
+}
 
 function safeHttpsUrl(value) {
   if (!value) return "";
@@ -31,10 +37,20 @@ function suggestedName(resource) {
 
 // Preview panel for catalogue records. All URLs are server-built or validated;
 // no client-supplied HTML is ever rendered.
-export default function ResourceDetail({ resource, onClose }) {
+export default function ResourceDetail({ resource, onClose, ui }) {
+  const { content } = useSiteContent();
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
+  const uiCopy = ui || content.publicPages?.library?.ui || {};
+  const text = (key, fallback) => dotted(uiCopy, key, fallback);
+  const details = content.appPages?.library?.details || {};
+  const closeLabel = text(
+    "close",
+    (content.appPages?.shared?.globalActions || []).find(
+      (label) => typeof label === "string" && /^close$/i.test(label.trim()),
+    ) || "Close",
+  );
   if (!resource) return null;
 
   const embedUrl = safeHttpsUrl(resource.embed_url);
@@ -55,7 +71,7 @@ export default function ResourceDetail({ resource, onClose }) {
   }
 
   return (
-    <Modal title={resource.title || "Resource"} onClose={onClose}>
+    <Modal title={resource.title || dotted(details, "title", "Resource Details")} onClose={onClose}>
       <div className="resource-detail">
         {thumbnailUrl && (
           <img
@@ -73,7 +89,12 @@ export default function ResourceDetail({ resource, onClose }) {
           <span className="tag info">{resource.resource_type || "Resource"}</span>
           {resource.status && <span className="tag">{resource.status}</span>}
         </div>
-        {resource.description && <p>{resource.description}</p>}
+        {resource.description && (
+          <>
+            <h3>{dotted(details, "about", "About this resource")}</h3>
+            <p>{resource.description}</p>
+          </>
+        )}
 
         <dl className="detail-list">
           {resource.education_level_name && <div><dt>Level</dt><dd>{resource.education_level_name}</dd></div>}
@@ -107,7 +128,7 @@ export default function ResourceDetail({ resource, onClose }) {
               aria-label={`Download ${resource.title} file`}
               aria-busy={busy}
             >
-              {busy ? "Preparing…" : "Download file"}
+              {busy ? text("preparing", "Preparing resource") : text("downloadFile", "Download file")}
             </button>
           )}
           {!downloadUrl && externalUrl && (
@@ -118,13 +139,13 @@ export default function ResourceDetail({ resource, onClose }) {
               rel="noopener noreferrer"
               aria-label={`Open ${resource.title} (opens in a new tab)`}
             >
-              Open external resource
+              {text("openExternal", "Open external resource")}
             </a>
           )}
           {!downloadUrl && !externalUrl && !embedUrl && (
-            <span className="muted">This resource has no previewable file.</span>
+            <span className="muted">{text("noPreview", "This resource has no previewable file.")}</span>
           )}
-          <button type="button" className="ghost" onClick={onClose}><RollingLabel>Close</RollingLabel></button>
+          <button type="button" className="ghost" onClick={onClose}><RollingLabel>{closeLabel}</RollingLabel></button>
         </div>
       </div>
     </Modal>

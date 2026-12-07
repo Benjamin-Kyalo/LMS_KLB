@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useSiteContent } from "../context/SiteContentContext";
 import { useList, useResource } from "../hooks/useApi";
 import { api } from "../services/api";
 import Loading from "../components/Loading";
@@ -14,8 +15,14 @@ const STEP_HELP = {
   guardian_link_verified: "Enter your learner's admission number; the school verifies the link before reports open.",
 };
 
+function dotted(source, path, fallback = "") {
+  const found = String(path).split(".").reduce((value, key) => value?.[key], source);
+  return typeof found === "string" && found.trim() ? found : fallback;
+}
+
 export default function Onboarding() {
   const { user, setUser } = useAuth();
+  const { content } = useSiteContent();
   const checklist = useResource("/auth/onboarding/me/");
   const links = useList("/learners/link-requests/");
   const [pendingAction, setPendingAction] = useState("");
@@ -61,6 +68,21 @@ export default function Onboarding() {
   const complete = Boolean(checklist.data?.is_complete);
   const guardian = isGuardian(user);
   const teacher = isTeacher(user);
+  const pendingApproval = content.appPages?.auth?.pendingApproval || {};
+  const approvalHeading = dotted(
+    pendingApproval,
+    "heading",
+    "Your school registration is being reviewed.",
+  );
+  const approvalContent = dotted(
+    pendingApproval,
+    "content",
+    "Thank you for registering with KLB Elimu. Your details have been received and are awaiting review. We will notify your registered contact when a decision has been made.",
+  );
+  const stepHelp = {
+    ...STEP_HELP,
+    teacher_approved: approvalContent,
+  };
 
   return (
     <section className="onboarding-page">
@@ -87,7 +109,7 @@ export default function Onboarding() {
                 <span className="step-mark" aria-hidden="true">{step.done ? "✓" : "•"}</span>
                 <div>
                   <strong>{step.label}</strong>
-                  <p className="muted">{STEP_HELP[step.key]}</p>
+                  <p className="muted">{stepHelp[step.key]}</p>
                 </div>
                 <span className={`tag ${step.done ? "good" : ""}`}>{step.done ? "Done" : "Pending"}</span>
               </li>
@@ -109,10 +131,10 @@ export default function Onboarding() {
         <div className="panel panel-pad">
           <h2>What happens next</h2>
           {teacher && (
-            <p>
-              Your account stays inactive until a school administrator approves it. Once approved,
-              you can sign in and work on your assigned classes.
-            </p>
+            <div className="notice warn" role="status">
+              <strong>{approvalHeading}</strong>
+              <p>{approvalContent}</p>
+            </div>
           )}
           {guardian && (
             <>

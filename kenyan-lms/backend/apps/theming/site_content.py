@@ -5,10 +5,12 @@ site. It mirrors the frontend fallback so the site still renders when the API
 is temporarily unavailable. All wording is original. Reference sites informed
 the topics, not the copy.
 """
+from copy import deepcopy
 from urllib.parse import urlparse
 
 from rest_framework.exceptions import ValidationError
 
+from apps.theming.app_content import APP_PAGES
 from apps.theming.contrast import HEX_COLOUR, MIN_TEXT_CONTRAST, contrast_ratio
 
 PUBLIC_SITE_KEY = "public"
@@ -29,7 +31,6 @@ STYLE_SECTION_KEYS = (
     "how-it-works",
     "closing-cta",
     "announcement",
-    "quick-links",
     "trust",
     "workspaces",
     "routines",
@@ -73,6 +74,8 @@ DEFAULT_SITE_CONTENT = {
             "mark": "KLB",
             "name": "Elimu",
             "subtitle": "Every lesson opens a door.",
+            "logoSrc": "",
+            "logoAlt": "",
         },
         "links": [
             {"label": "Home", "href": "/"},
@@ -122,6 +125,7 @@ DEFAULT_SITE_CONTENT = {
         ],
         "infoTitle": "Information",
         "infoLinks": [
+            {"label": "Pricing and Subscriptions", "href": "/pricing"},
             {"label": "Privacy Notice", "href": "/privacy"},
             {"label": "Terms of Use", "href": "/terms"},
             {"label": "Acceptable Use Policy", "href": "/acceptable-use"},
@@ -141,19 +145,16 @@ DEFAULT_SITE_CONTENT = {
         ],
         "credit": {
             "prefix": "Photography via ",
-            "linkLabel": "Unsplash",
-            "linkHref": "https://unsplash.com/license",
+            "linkLabel": "Pexels",
+            "linkHref": "https://www.pexels.com/license/",
             "suffix": " and illustration by KLB",
         },
         "closingLine": "Every lesson opens a door.",
-        "disclaimer": (
-            "A proposed digital learning initiative associated with Kenya "
-            "Literature Bureau PLC, subject to organisational approval."
-        ),
+        "disclaimer": "",
     },
     "hero": {
         "overline": "KLB Elimu",
-        "eyebrow": "A proposed digital learning ecosystem",
+        "eyebrow": "A digital learning ecosystem",
         "title": "Give every lesson somewhere to go.",
         "description": (
             "Learning does not stop at the classroom door. KLB Elimu brings "
@@ -171,7 +172,7 @@ DEFAULT_SITE_CONTENT = {
             "More ways to make every learning moment count",
         ],
         "imageSrc": "/images/hero-community.png",
-        "imageAlt": "Students and teachers in a school learning space",
+        "imageAlt": "Illustrative photo of a teacher helping learners in a classroom",
         "imageCaption": (
             "One school record, with the right view for every learner, teacher "
             "and guardian."
@@ -184,19 +185,6 @@ DEFAULT_SITE_CONTENT = {
         ),
         "actionLabel": "Explore the Library",
         "actionHref": "/library",
-    },
-    "quickLinks": {
-        "title": "On this page",
-        "links": [
-            {"label": "Introduction", "href": "/#introduction"},
-            {"label": "What you can do", "href": "/#capabilities"},
-            {"label": "Digital Library", "href": "/#library"},
-            {"label": "Teachers", "href": "/#teachers"},
-            {"label": "Learners", "href": "/#learners"},
-            {"label": "Parents", "href": "/#parents"},
-            {"label": "How it works", "href": "/#how-it-works"},
-            {"label": "Questions", "href": "/#faq"},
-        ],
     },
     "introduction": {
         "overline": "A better-connected way to learn",
@@ -425,7 +413,7 @@ DEFAULT_SITE_CONTENT = {
                     "share the same school records."
                 ),
                 "image": "/images/workspace-skill.jpg",
-                "imageAlt": "Learner practising a school skill",
+                "imageAlt": "Illustrative photo of a teacher supporting a learner using a laptop",
             },
             {
                 "key": "school",
@@ -437,7 +425,7 @@ DEFAULT_SITE_CONTENT = {
                     "share one school database with the learner portal."
                 ),
                 "image": "/images/workspace-education.jpg",
-                "imageAlt": "Education and school records in use",
+                "imageAlt": "Illustrative photo of students working with laptops in a classroom",
             },
             {
                 "key": "publishing",
@@ -449,7 +437,7 @@ DEFAULT_SITE_CONTENT = {
                     "outcomes stay linked to the lessons teachers use."
                 ),
                 "image": "/images/digital-library.jpg",
-                "imageAlt": "Library shelves holding reference books",
+                "imageAlt": "Illustrative photo of students studying with laptops and books in a library",
             },
         ],
     },
@@ -493,7 +481,7 @@ DEFAULT_SITE_CONTENT = {
                 "actions": "Submit work and read feedback",
             },
             {
-                "role": "Guardians",
+                "role": "Parents / guardians",
                 "sees": "Linked learners' attendance and results",
                 "actions": "Follow progress and read school messages",
             },
@@ -508,13 +496,12 @@ DEFAULT_SITE_CONTENT = {
         "overline": "A simple first week",
         "title": "Start with three clear steps",
         "description": (
-            "No technical setup is needed to explore the platform. Choose your "
-            "path, open your workspace and build a routine that fits your school."
+            "See how each role uses KLB Elimu, then open your workspace."
         ),
         "steps": [
             {
                 "index": "01",
-                "title": "Choose your path",
+                "title": "Explore by role",
                 "copy": "Compare the learner, guardian and teacher views before you sign in.",
             },
             {
@@ -557,7 +544,7 @@ DEFAULT_SITE_CONTENT = {
         "chip": "Attendance, assessments and courses",
         "caption": "Illustrative view of records already captured by the school.",
         "imageSrc": "/images/insight-success.jpg",
-        "imageAlt": "A learner celebrating academic progress",
+        "imageAlt": "Illustrative photo of students celebrating success with a high five",
     },
     "accessibility": {
         "overline": "Designed for everyone",
@@ -591,15 +578,14 @@ DEFAULT_SITE_CONTENT = {
         "actionLabel": "Search the library",
         "actionHref": "/library",
         "imageSrc": "/images/hero-students.jpg",
-        "imageAlt": "Students studying together with books and notebooks",
+        "imageAlt": "Illustrative photo of students studying together",
         "imageCaption": "Browse published titles and learning resources.",
     },
     "roles": {
-        "overline": "Choose your path",
+        "overline": "Explore by role",
         "title": "Where do you fit?",
         "description": (
-            "Pick the area that sounds like you. We will show what you can "
-            "open, what you can do and where to start."
+            "Select a role to see the areas it can access."
         ),
         "previewLabel": "Access preview",
         "rightsTitle": "What you can do",
@@ -630,7 +616,7 @@ DEFAULT_SITE_CONTENT = {
             },
             {
                 "key": "guardians",
-                "label": "Parents & guardians",
+                "label": "Parents / guardians",
                 "title": "Stay close to progress",
                 "copy": (
                     "See attendance, results and school messages for the "
@@ -638,7 +624,7 @@ DEFAULT_SITE_CONTENT = {
                     "easy to follow."
                 ),
                 "to": "/login?role=GUARDIAN",
-                "action": "Guardian workspace",
+                "action": "Parent / guardian workspace",
                 "rights": [
                     "View progress for the learners linked to you",
                     "Read attendance, results and school messages",
@@ -649,7 +635,7 @@ DEFAULT_SITE_CONTENT = {
                     "Linked learner progress",
                     "Attendance and assessment results",
                     "School messages",
-                    "Guardian profile",
+                    "Parent / guardian profile",
                 ],
             },
             {
@@ -716,9 +702,8 @@ DEFAULT_SITE_CONTENT = {
             {
                 "question": "What happens if a save does not work?",
                 "answer": (
-                    "This is a normal web app. A failed save stays unsaved, shows a "
-                    "clear error and leaves the last saved information in place so "
-                    "you can try again."
+                    "If a save does not work, that change is not kept. The last "
+                    "saved information stays in place so you can try again."
                 ),
             },
             {
@@ -732,12 +717,27 @@ DEFAULT_SITE_CONTENT = {
         ],
     },
     "publicPages": {
+        "ui": {
+            "opensNewTab": "Opens in a new tab",
+            "siteAnnouncement": "Site announcement",
+            "dismissAnnouncement": "Dismiss announcement",
+            "dismiss": "Dismiss",
+            "chooseRole": "Choose a role to preview",
+            "results": "results",
+            "sendingEnquiry": "Sending enquiry…",
+            "workspaceDashboard": "dashboard",
+            "menu": "Menu",
+            "closeMenu": "Close menu",
+            "backToTop": "Back to top",
+            "libraryNavigation": "Library navigation",
+            "publicNavigation": "Public navigation",
+        },
         "about": {
             "pageTitle": "About KLB Elimu",
             "title": "Learning deserves a thoughtful digital home.",
             "introduction": [
                 (
-                    "KLB Elimu is a proposed digital learning ecosystem developed "
+                    "KLB Elimu is a digital learning ecosystem developed "
                     "around the needs of Kenyan schools and the people who make "
                     "learning possible."
                 ),
@@ -764,6 +764,26 @@ DEFAULT_SITE_CONTENT = {
                     "giving teachers and learners more ways to make every learning "
                     "moment count."
                 ),
+            ],
+            "identityTitle": "Brand identity",
+            "identity": [
+                {"title": "Main tagline", "copy": "Every lesson opens a door."},
+                {
+                    "title": "Supporting statement",
+                    "copy": "A place where teaching, learning and knowledge come together.",
+                },
+                {
+                    "title": "Brand personality",
+                    "copy": "Thoughtful, knowledgeable, welcoming and dependable.",
+                },
+                {
+                    "title": "Primary audience",
+                    "copy": "Schools, teachers, learners and parents.",
+                },
+                {
+                    "title": "Writing style",
+                    "copy": "Clear, warm, professional and encouraging.",
+                },
             ],
             "approachTitle": "Our approach",
             "approach": [
@@ -800,7 +820,7 @@ DEFAULT_SITE_CONTENT = {
             ],
             "commitmentTitle": "Our commitment",
             "commitment": (
-                "KLB Elimu is being designed with attention to educational value, "
+                "KLB Elimu is built with attention to educational value, "
                 "responsible technology use, accessibility, data protection and the "
                 "realities of schools across Kenya."
             ),
@@ -899,7 +919,7 @@ DEFAULT_SITE_CONTENT = {
             "features": [
                 "Find lessons and subjects.",
                 "Read available digital textbooks.",
-                "Access permitted learning materials.",
+                "Download permitted learning materials.",
                 "Watch or listen to educational resources.",
                 "Submit assignments.",
                 "Complete practice activities.",
@@ -983,6 +1003,39 @@ DEFAULT_SITE_CONTENT = {
                 "Preview available",
                 "Not currently available",
             ],
+            "ui": {
+                "bookSearchPlaceholder": "Search by book title, subject, grade or keyword...",
+                "resourceSearchPlaceholder": "Search resources by title, subject or grade...",
+                "previous": "Previous",
+                "next": "Next",
+                "refresh": "Refresh",
+                "refreshing": "Refreshing...",
+                "loading": "Opening your learning resources...",
+                "noBooks": "No books found",
+                "noBooksHint": "Try a different search, or check again after the catalogue is updated.",
+                "noResources": "No resources found",
+                "noResourcesHint": "Try changing your search or exploring another category.",
+                "schoolAccess": "School licensed",
+                "downloadable": "Downloadable",
+                "online": "Online",
+                "viewResource": "View resource",
+                "preparing": "Preparing resource",
+                "close": "Close",
+                "downloadFile": "Download file",
+                "openExternal": "Open external resource",
+                "noPreview": "This resource has no previewable file.",
+                "all": "All",
+                "searchLabel": "Search resources",
+                "level": "Level",
+                "learningArea": "Learning area",
+                "collection": "Collection",
+                "type": "Type",
+                "keyword": "Keyword",
+                "subject": "Subject",
+                "class": "Class",
+                "sort": "Sort",
+                "exampleKeyword": "e.g. fractions",
+            },
             "pricingNote": (
                 "Do not display a purchase price until a resource has an approved "
                 "price and currency."
@@ -1083,7 +1136,7 @@ DEFAULT_SITE_CONTENT = {
                         "How to search for a book.",
                         "How to preview a resource.",
                         "How to access licensed content.",
-                        "How to access permitted resources.",
+                        "How to download permitted resources.",
                         "How to use the digital reader.",
                     ],
                 },
@@ -1128,7 +1181,7 @@ DEFAULT_SITE_CONTENT = {
                         {
                             "question": "What is KLB Elimu?",
                             "answer": (
-                                "KLB Elimu is a proposed digital learning ecosystem "
+                                "KLB Elimu is a digital learning ecosystem "
                                 "that brings together school management, teaching and "
                                 "learning activities, assessments and digital "
                                 "educational resources."
@@ -1137,17 +1190,15 @@ DEFAULT_SITE_CONTENT = {
                         {
                             "question": "Who can use KLB Elimu?",
                             "answer": (
-                                "The initial platform is intended for schools, "
-                                "teachers, learners, parents and authorised KLB "
-                                "administrators."
+                                "KLB Elimu is for schools, teachers, learners, "
+                                "parents and authorised administrators."
                             ),
                         },
                         {
                             "question": "Can any school register?",
                             "answer": (
                                 "Schools can submit registration applications. Access "
-                                "should be activated after the applicable verification "
-                                "and approval process."
+                                "is activated after verification and approval."
                             ),
                         },
                         {
@@ -1173,8 +1224,9 @@ DEFAULT_SITE_CONTENT = {
                         {
                             "question": "Can I upload learner details in bulk?",
                             "answer": (
-                                "The system should provide an approved spreadsheet "
-                                "template to help schools import learner records."
+                                "Your school can import learner records from a "
+                                "spreadsheet. Ask your administrator for the current "
+                                "format."
                             ),
                         },
                         {
@@ -1193,23 +1245,23 @@ DEFAULT_SITE_CONTENT = {
                         {
                             "question": "Can teachers upload their own learning materials?",
                             "answer": (
-                                "Teachers should be able to upload permitted teaching "
-                                "materials to their assigned classes, subject to file "
-                                "restrictions and school permissions."
+                                "Teachers can upload permitted teaching materials to "
+                                "their assigned classes, subject to file restrictions "
+                                "and school permissions."
                             ),
                         },
                         {
                             "question": "Can I reuse an assignment?",
                             "answer": (
-                                "Teachers should be able to duplicate their own "
-                                "reusable activities and assessments where permitted."
+                                "Teachers can duplicate their own activities and "
+                                "assessments where permitted."
                             ),
                         },
                         {
                             "question": "Can learners submit assignments online?",
                             "answer": (
-                                "Yes. The platform should support the submission "
-                                "formats enabled for each assignment."
+                                "Yes. Learners can submit work in the formats enabled "
+                                "for each assignment."
                             ),
                         },
                     ],
@@ -1227,9 +1279,9 @@ DEFAULT_SITE_CONTENT = {
                         {
                             "question": "Can I study without internet access?",
                             "answer": (
-                                "Offline downloads and synchronisation are not part of "
-                                "this application. Resources are available through the "
-                                "web interface where your account has access."
+                                "Download availability depends on the resource licence "
+                                "and your school's access settings. Resources available "
+                                "to your account can be used through the web interface."
                             ),
                         },
                         {
@@ -1247,8 +1299,8 @@ DEFAULT_SITE_CONTENT = {
                         {
                             "question": "Can I link more than one child to my account?",
                             "answer": (
-                                "The platform should support verified parent accounts "
-                                "linked to multiple learner records."
+                                "A verified parent or guardian account can be linked to "
+                                "more than one learner."
                             ),
                         },
                         {
@@ -1261,9 +1313,9 @@ DEFAULT_SITE_CONTENT = {
                         {
                             "question": "Can I change my child's admission details?",
                             "answer": (
-                                "Protected school records should be updated by "
-                                "authorised school administrators. Contact the school "
-                                "if you notice incorrect information."
+                                "Protected school records are updated by authorised "
+                                "school administrators. Contact the school if you "
+                                "notice incorrect information."
                             ),
                         },
                     ],
@@ -1275,22 +1327,22 @@ DEFAULT_SITE_CONTENT = {
                             "question": "Are all digital books free?",
                             "answer": (
                                 "Not necessarily. Access depends on the resource's "
-                                "licensing and subscription conditions. Each book "
-                                "should clearly indicate its access requirements."
+                                "licensing and subscription conditions. Each book shows "
+                                "its access requirements."
                             ),
                         },
                         {
                             "question": "Can I access every book?",
                             "answer": (
                                 "Access depends on the relevant publishing and "
-                                "licensing conditions. Each book should clearly "
-                                "indicate its access requirements."
+                                "licensing conditions. Each book shows its access "
+                                "requirements."
                             ),
                         },
                         {
                             "question": "Can I share my account with someone else?",
                             "answer": (
-                                "Accounts should only be used by the authorised user. "
+                                "Accounts may only be used by the authorised user. "
                                 "Sharing account credentials can compromise personal "
                                 "information and access rights."
                             ),
@@ -1305,8 +1357,8 @@ DEFAULT_SITE_CONTENT = {
             "introduction": [
                 (
                     "People learn and interact with digital content in different "
-                    "ways. KLB Elimu should provide practical accessibility options "
-                    "that help users navigate the platform comfortably."
+                    "ways. KLB Elimu provides practical accessibility options that "
+                    "help users navigate the platform comfortably."
                 )
             ],
             "settingsTitle": "Accessibility settings",
@@ -1332,14 +1384,78 @@ DEFAULT_SITE_CONTENT = {
                 "sensitive personal information."
             ),
         },
+        "pricing": {
+            "pageTitle": "Plans that fit your school.",
+            "title": "Plans that fit your school.",
+            "introduction": [
+                (
+                    "Compare the subscription options below, then use the Help "
+                    "Centre to confirm current availability and pricing."
+                )
+            ],
+            "suggestedPackagesTitle": "Subscription options",
+            "packages": [
+                {
+                    "name": "Starter",
+                    "description": "For schools beginning their digital learning journey.",
+                    "accessTitle": "Access overview:",
+                    "access": [
+                        "Basic school registration.",
+                        "Limited learner and teacher accounts.",
+                        "Essential learning tools.",
+                        "Access to available introductory resources.",
+                    ],
+                },
+                {
+                    "name": "School",
+                    "description": "For schools ready to bring everyday learning activities together.",
+                    "accessTitle": "Access overview:",
+                    "access": [
+                        "School and user management.",
+                        "Teacher and learner portals.",
+                        "Lessons and assignments.",
+                        "Assessments and reports.",
+                        "Access to eligible library resources.",
+                    ],
+                },
+                {
+                    "name": "School Plus",
+                    "description": "For schools looking for more extensive learning and content capabilities.",
+                    "accessTitle": "Access overview:",
+                    "access": [
+                        "All School package features.",
+                        "Expanded digital content access.",
+                        "Advanced reporting.",
+                        "Additional storage and usage allowances.",
+                        "Support terms are confirmed with KLB.",
+                    ],
+                },
+                {
+                    "name": "Institutional",
+                    "description": (
+                        "For school networks and large education organisations "
+                        "requiring tailored arrangements."
+                    ),
+                    "accessTitle": "Access overview:",
+                    "access": [
+                        "Customised licensing.",
+                        "Multi-school management.",
+                        "Dedicated onboarding.",
+                        "Agreed integration and support arrangements.",
+                    ],
+                },
+            ],
+            "importantPricingNote": (
+                "For current pricing, learner limits, content entitlements, "
+                "storage allowances and support terms, use the Help Centre "
+                "contact form."
+            ),
+        },
         "terms": {
             "pageTitle": "Terms of Use",
             "title": "Terms of Use",
             "introduction": [
-                (
-                    "These terms set out the expected way to use KLB Elimu while "
-                    "the proposed initiative is being reviewed."
-                )
+                "These terms set out the expected way to use KLB Elimu."
             ],
             "usageTitle": "Using the platform",
             "usage": [
@@ -1354,10 +1470,6 @@ DEFAULT_SITE_CONTENT = {
                 "The platform is designed for use on computers, tablets and "
                 "smartphones. Some services may be temporarily unavailable "
                 "during maintenance."
-            ),
-            "note": (
-                "The final Terms of Use must be reviewed and approved by KLB's "
-                "legal team before publication."
             ),
         },
         "acceptableUse": {
@@ -1379,10 +1491,6 @@ DEFAULT_SITE_CONTENT = {
                 "Report suspicious activity.",
                 "Follow school and platform rules.",
             ],
-            "note": (
-                "The final Acceptable Use Policy must be reviewed and approved "
-                "by KLB's legal and data protection teams before publication."
-            ),
         },
         "privacy": {
             "pageTitle": "Your information deserves care.",
@@ -1421,11 +1529,6 @@ DEFAULT_SITE_CONTENT = {
                 "Protect data during storage and transmission.",
                 "Support appropriate retention and deletion processes.",
             ],
-            "note": (
-                "The final Privacy Notice, Terms of Use, Children's Data Policy and "
-                "other legal documents must be reviewed and approved by KLB's legal "
-                "and data protection teams before publication."
-            ),
         },
     },
     "messages": {
@@ -1495,7 +1598,7 @@ DEFAULT_SITE_CONTENT = {
             "unsupportedFile": "This file type is not supported. Check the permitted formats and upload the resource again.",
             "connectionInterrupted": "We lost the connection while processing your request. Check your internet connection before trying again.",
             "submissionFailed": "Your submission could not be completed. Check its status before submitting again.",
-            "somethingWrong": "We could not complete that action. Try again, or contact support if the problem continues. Include the reference number shown on this page.",
+            "somethingWrong": "We could not complete that action. Try again. If it continues, contact your school administrator or use the Help Centre.",
         },
         "confirmations": {
             "deleteRecord": "Are you sure you want to delete this record? This action may affect related information. Check the details before proceeding.",
@@ -1557,7 +1660,7 @@ DEFAULT_SITE_CONTENT = {
         },
         "notifications": {
             "schoolApproved": "Your school registration has been approved. You can now sign in and begin setting up your school's learning environment.",
-            "teacherCreated": "A new teacher account has been created for your school. The teacher can complete the account activation process using the invitation sent to their registered contact.",
+            "teacherCreated": "A new teacher account has been created. It will become active after a school administrator approves it.",
             "learnerRegistered": "A new learner has been added to your school records. Review the learner's profile to confirm that the class placement and contact details are correct.",
             "incompleteSetup": "Your school's initial setup is not yet complete. Review the outstanding items to prepare the learning environment for teachers and learners.",
             "subscriptionReminder": "Your school's package is approaching its review date. Review the current configuration with your administrator.",
@@ -1615,11 +1718,8 @@ DEFAULT_SITE_CONTENT = {
                 "a sign-in away."
             ),
             "storyImageSrc": "/images/signin-time.jpg",
-            "footnote": (
-                "A proposed digital learning initiative associated with Kenya "
-                "Literature Bureau PLC, subject to organisational approval."
-            ),
-            "publicIntro": "New to KLB Elimu? Your school administrator can help you get access to the platform.",
+            "footnote": "",
+            "publicIntro": "New to KLB Elimu? You can create a learner, guardian or teacher account, or contact your school administrator for access.",
             "adminIntro": "Use an administrator account issued by your institution or platform administrator.",
         },
         "register": {
@@ -1631,7 +1731,7 @@ DEFAULT_SITE_CONTENT = {
                 "Administrator accounts need a secure invitation and are "
                 "never created through this form."
             ),
-            "notice": "The school database is shared, so accounts created here appear in the administration portal for the same institution.",
+            "notice": "Accounts created here are linked to your school so staff can manage access and records.",
             "storyImageSrc": "/images/register-learn.jpg",
             "steps": [
                 "Choose account type",
@@ -1662,7 +1762,7 @@ DEFAULT_SITE_CONTENT = {
     },
     "portal": {
         "tutorImageSrc": "/images/tutor-brain.jpg",
-        "tutorImageAlt": "A learner thinking through a problem",
+        "tutorImageAlt": "Illustrative photo of a person helping a learner with homework on a laptop",
     },
     "app": {
         "adminBrand": "KLB Elimu",
@@ -1683,11 +1783,14 @@ DEFAULT_SITE_CONTENT = {
             {"key": "profile", "label": "My profile"},
         ],
     },
+    "appPages": deepcopy(APP_PAGES),
     "styles": default_site_styles(),
 }
 
 
-IMAGE_KEYS = {"image", "imageSrc", "storyImageSrc", "tutorImageSrc"}
+IMAGE_KEYS = {
+    "image", "imageSrc", "storyImageSrc", "tutorImageSrc", "logoSrc",
+}
 LINK_KEYS = {
     "href", "linkHref", "primaryHref", "secondaryHref", "signInHref", "to",
     "actionHref", "primaryCtaHref",

@@ -173,6 +173,28 @@ PLUM_HARVEST = {
     },
 }
 
+KLB_NAVY_GOLD = {
+    "name": "KLB Navy and Gold",
+    "slug": "klb-navy-gold",
+    "description": (
+        "Blueprint colour direction: navy for navigation and important actions, "
+        "gold for highlights, and warm neutral reading surfaces. The three text "
+        "shades reach WCAG AA contrast on white."
+    ),
+    "source_label": "KLB Elimu content blueprint",
+    "shades": {
+        900: "#071A33",
+        800: "#0F2D52",
+        700: "#1B4F82",
+        600: "#2D6DA8",
+        500: "#C9971E",
+        400: "#E9B73C",
+        300: "#F6D67A",
+        200: "#FFF0C2",
+        100: "#FFF9E8",
+    },
+}
+
 SWATCH_PALETTES = (
     BLUE_CORAL,
     FOREST_GREEN,
@@ -181,5 +203,7 @@ SWATCH_PALETTES = (
     BRIGHT_HORIZON,
 )
 
-INITIAL_PALETTES = (OCEAN_BLUE, SAGE_GREEN, *SWATCH_PALETTES, PLUM_HARVEST)
-DEFAULT_ACTIVE_SLUG = PLUM_HARVEST["slug"]
+INITIAL_PALETTES = (
+    OCEAN_BLUE, SAGE_GREEN, *SWATCH_PALETTES, PLUM_HARVEST, KLB_NAVY_GOLD,
+)
+DEFAULT_ACTIVE_SLUG = KLB_NAVY_GOLD["slug"]

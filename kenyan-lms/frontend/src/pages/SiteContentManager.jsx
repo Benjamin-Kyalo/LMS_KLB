@@ -10,6 +10,7 @@ import { firstStyleError } from "../styles/sectionStyles";
 import { isAdmin } from "../utilities/roles";
 import HoldToConfirmButton from "../components/HoldToConfirmButton";
 import RollingLabel from "../components/RollingLabel";
+import { readableError } from "../utilities/errorCopy";
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value || {}));
@@ -32,23 +33,36 @@ const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const PHOTO_MIN_WIDTH = 640;
 const PHOTO_MIN_HEIGHT = 360;
 
-function basicPhotoError(file) {
+function photoNoun(field) {
+  return field.kind === "logo" ? "logo" : "photo";
+}
+
+function photoBounds(field) {
+  return {
+    minWidth: field.minWidth || PHOTO_MIN_WIDTH,
+    minHeight: field.minHeight || PHOTO_MIN_HEIGHT,
+  };
+}
+
+function basicPhotoError(file, field) {
+  const noun = photoNoun(field);
   const match = /\.([^.]+)$/.exec(file.name || "");
   const extension = match ? match[1].toLowerCase() : "";
   const type = (file.type || "").toLowerCase();
   if (!PHOTO_EXTENSIONS.has(extension) || (type && !PHOTO_TYPES.has(type))) {
-    return "Use a JPG, PNG or WebP photo.";
+    return `Use a JPG, PNG or WebP ${noun}.`;
   }
   if (file.size > PHOTO_MAX_BYTES) {
-    return "The photo must be 5 MB or smaller.";
+    return `The ${noun} must be 5 MB or smaller.`;
   }
   return "";
 }
 
-async function validatePhoto(file) {
-  const basic = basicPhotoError(file);
+async function validatePhoto(file, field) {
+  const basic = basicPhotoError(file, field);
   if (basic) return basic;
   if (typeof createImageBitmap !== "function") return "";
+  const { minWidth, minHeight } = photoBounds(field);
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);
@@ -56,8 +70,8 @@ async function validatePhoto(file) {
     return "The file is not a readable image.";
   }
   try {
-    if (bitmap.width < PHOTO_MIN_WIDTH || bitmap.height < PHOTO_MIN_HEIGHT) {
-      return `Use a photo at least ${PHOTO_MIN_WIDTH}×${PHOTO_MIN_HEIGHT} pixels.`;
+    if (bitmap.width < minWidth || bitmap.height < minHeight) {
+      return `Use a ${photoNoun(field)} at least ${minWidth}×${minHeight} pixels.`;
     }
     return "";
   } finally {
@@ -158,18 +172,20 @@ function PhotoCard({ field, value, onUpload, onRemove, onReset, busySlot, upload
   const [checking, setChecking] = useState(false);
   const checkId = useRef(0);
   const busy = busySlot === field.slot;
+  const noun = photoNoun(field);
+  const { minWidth, minHeight } = photoBounds(field);
 
   useEffect(() => () => { checkId.current += 1; }, []);
 
   async function choose(event) {
     const chosen = event.target.files?.[0] || null;
     const current = ++checkId.current;
-    const basic = chosen ? basicPhotoError(chosen) : "";
+    const basic = chosen ? basicPhotoError(chosen, field) : "";
     setFile(chosen);
     setFileError(basic);
     if (!chosen || basic || typeof createImageBitmap !== "function") return;
     setChecking(true);
-    const error = await validatePhoto(chosen);
+    const error = await validatePhoto(chosen, field);
     if (current === checkId.current) {
       setFileError(error);
       setChecking(false);
@@ -178,13 +194,13 @@ function PhotoCard({ field, value, onUpload, onRemove, onReset, busySlot, upload
 
   return (
     <div className="photo-card panel">
-      <div className="photo-card-preview">
+      <div className={`photo-card-preview${field.kind === "logo" ? " is-logo" : ""}`}>
         {value ? (
-          <img src={value} alt="" width="640" height="360" loading="lazy" decoding="async" />
+          <img src={value} alt="" width={minWidth} height={minHeight} loading="lazy" decoding="async" />
         ) : (
           <div className="photo-card-empty" aria-hidden="true">
             <ImageOff size={28} strokeWidth={1.5} />
-            <span>No photo set</span>
+            <span>No {noun} set</span>
           </div>
         )}
       </div>
@@ -195,7 +211,7 @@ function PhotoCard({ field, value, onUpload, onRemove, onReset, busySlot, upload
           id={`${id}-file`}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          aria-label={`Choose a new photo for ${field.label}`}
+          aria-label={`Choose a new ${noun} for ${field.label}`}
           aria-invalid={Boolean(fileError) || undefined}
           aria-describedby={fileError ? `${id}-file-error` : undefined}
           onChange={choose}
@@ -208,7 +224,7 @@ function PhotoCard({ field, value, onUpload, onRemove, onReset, busySlot, upload
             aria-busy={busy || checking || undefined}
             onClick={() => onUpload(field, file)}
           >
-            {uploaded ? "Photo published ✓" : busy ? "Publishing…" : checking ? "Checking…" : <RollingLabel>{value ? "Replace photo" : "Upload photo"}</RollingLabel>}
+            {uploaded ? `${noun === "logo" ? "Logo" : "Photo"} published ✓` : busy ? "Publishing…" : checking ? "Checking…" : <RollingLabel>{value ? `Replace ${noun}` : `Upload ${noun}`}</RollingLabel>}
           </button>
           <button
             type="button"
@@ -228,14 +244,14 @@ function PhotoCard({ field, value, onUpload, onRemove, onReset, busySlot, upload
             Remove
           </HoldToConfirmButton>
         </div>
-        {uploaded && <p role="status" className="muted" style={{ margin: "0.35rem 0 0" }}>Photo published.</p>}
+        {uploaded && <p role="status" className="muted" style={{ margin: "0.35rem 0 0" }}>{noun === "logo" ? "Logo" : "Photo"} published.</p>}
         {fileError && (
           <small id={`${id}-file-error`} className="site-content-error" role="alert">
             {fileError} Choose another file to continue.
           </small>
         )}
         <small className="site-content-hint">
-          JPG, PNG or WebP, at least 640×360 px and up to 5 MB. Uploading publishes the photo immediately.
+          JPG, PNG or WebP, at least {minWidth}×{minHeight} px and up to 5 MB. Uploading publishes the {noun} immediately.
         </small>
         <small className="photo-card-current" title={value || "None"}>
           Current: {value || "none"}
@@ -396,7 +412,7 @@ export default function SiteContentManager({
         setTimeout(() => setUploadedPath(""), 1400);
       }
     } catch (err) {
-      push(err.message || `${label} could not be updated.`, "error");
+      push(readableError(err, `${label} could not be updated. Try again.`), "error");
     } finally {
       setBusySlot("");
     }
@@ -448,7 +464,7 @@ export default function SiteContentManager({
       setEdited(false);
       push("Site content saved. Public pages now use the new settings.", "success");
     } catch (err) {
-      push(err.message || "The site content could not be saved.", "error");
+      push(readableError(err, "The site content could not be saved. Try again."), "error");
     } finally {
       setBusy(false);
     }

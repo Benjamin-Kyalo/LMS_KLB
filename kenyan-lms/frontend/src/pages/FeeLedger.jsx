@@ -69,7 +69,7 @@ export default function FeeLedger() {
         <div>
           <div className="overline">School office</div>
           <h1>Fee ledger &amp; receipts</h1>
-          <p className="muted">Locally recorded invoices and payments. No gateway credentials are stored.</p>
+          <p className="muted">Locally recorded invoices and payments. No online payment is taken here.</p>
         </div>
         <div className="actions">
           <Link className="button-link secondary" to="/admin/fees/invoices"><RollingLabel>Invoices</RollingLabel></Link>

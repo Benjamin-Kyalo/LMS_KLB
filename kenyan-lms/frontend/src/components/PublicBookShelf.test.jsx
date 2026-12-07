@@ -79,4 +79,17 @@ describe("public book shelf", () => {
     });
     expect(mocks.setQuery).toHaveBeenCalledWith("fractions");
   });
+
+  it("uses managed book search wording when supplied", () => {
+    render(
+      <PublicBookShelf
+        title="Books to explore"
+        ui={{ bookSearchPlaceholder: "Search by book title, subject, grade or keyword..." }}
+      />
+    );
+
+    expect(screen.getByPlaceholderText(
+      "Search by book title, subject, grade or keyword...",
+    )).toBeTruthy();
+  });
 });

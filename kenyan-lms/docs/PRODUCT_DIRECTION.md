@@ -21,13 +21,12 @@ no service worker, PWA shell or native wrapper. See `OFFLINE_MODE_REVERSAL.md`.
 See `README.md` and `SECURITY_AUDIT.md` for the current security posture and
 verification limits.
 
-## KLB Elimu blueprint — proposed initiative
+## KLB Elimu blueprint — current product direction
 
-**Disclaimer:** KLB Elimu is the product name used by the current content pack.
-It describes a proposed digital learning initiative subject to organisational
-approval. Nothing in this section claims KLB approval, a partnership or
-endorsement, or official curriculum status. No national statistics or promised
-enquiry response times are asserted.
+KLB Elimu is the product name used by the current content pack. The platform is
+in active development. Nothing in this section claims KLB approval, a
+partnership or endorsement, or official curriculum status. No national
+statistics or promised enquiry response times are asserted.
 
 The supplied brand message is managed copy on the public About page
 (`publicPages.about.brandMessage`) and is quoted here as the blueprint's voice:
@@ -145,7 +144,7 @@ The system should replace that fragmentation with:
 
 ## Three-experience rule
 
-Every proposed feature must be placed explicitly:
+Every feature must be placed explicitly:
 
 - **Public** — usable before sign-in and safe to show to anyone.
 - **Portal** — requires authentication and is scoped to the user's role and records.
@@ -188,7 +187,7 @@ A feature that cannot answer these questions is not ready for implementation.
 - **Registration approval:** learners and guardians may self-register. Teacher
   accounts are created inactive and become usable only after an administrator
   approves them and assigns their scope. Admin accounts are invitation-only.
-- **Guardian linking:** a guardian proposes a learner identifier/code during
+- **Guardian linking:** a guardian submits a learner identifier/code during
   registration; the link is verified before any learner data is visible. The
   existing `LearnerGuardian` API is the source of truth.
 - **CMS depth:** public content becomes progressively database-driven. Start
@@ -220,3 +219,170 @@ A feature that cannot answer these questions is not ready for implementation.
 See `docs/FUNCTIONAL_REQUIREMENTS.md`, `docs/USER_ROLES_JOURNEYS.md`,
 `docs/SYSTEM_ARCHITECTURE.md`, `docs/CURRENT_STATE_AUDIT.md`,
 `docs/DEVELOPMENT_ROADMAP.md` and `docs/REFERENCE_REVIEW.md` for the detailed plan.
+
+## Owner's content implementation instructions (27 November 2026)
+
+# KLB ELIMU – CONTENT IMPLEMENTATION INSTRUCTIONS
+
+You are developing KLB Elimu, a comprehensive digital learning ecosystem for Kenya Literature Bureau PLC (KLB).
+
+Use the accompanying KLB Elimu Content Blueprint as the primary source of wording, descriptions, page content, navigation, notifications, sample learning materials and user-facing messages.
+
+## 1. Implement actual content
+
+Do not create empty pages containing only headings.
+
+Every section should have:
+- An appropriate page title.
+- A meaningful introduction.
+- Relevant instructions.
+- Properly labelled forms and fields.
+- Suitable action buttons.
+- Helpful supporting text.
+- Appropriate confirmation messages.
+- Empty states where there are no records.
+- Error and loading messages.
+- Relevant sample content where necessary.
+
+Use the actual written content provided in the blueprint. Do not replace it with generic AI-generated marketing language.
+
+## 2. Build all five user environments
+
+Implement the following separately:
+
+1. KLB Administration.
+2. School Administration.
+3. Teacher Portal.
+4. Learner Portal.
+5. Parent Portal.
+
+Each environment must have its own dashboard, navigation, permissions, page content and relevant functionality.
+
+Do not show users administrative features that do not belong to their roles.
+
+## 3. Populate the application
+
+Use realistic demonstration records so the platform looks complete during development and testing.
+
+Include demonstration:
+- Schools.
+- Teachers.
+- Learners.
+- Parents.
+- Classes.
+- Learning areas.
+- Lessons.
+- Assignments.
+- Assessments.
+- Digital library resources.
+- Notifications.
+- Reports.
+
+Clearly identify demonstration records and keep them separate from real institutional records.
+
+Do not invent actual KLB publications, ISBNs, official school partnerships, approved prices, national statistics or official curriculum content.
+
+Use the supplied Mathematics demonstration lesson as initial sample learning material.
+
+## 4. Make content manageable
+
+All important content should be editable through the appropriate administration interfaces.
+
+KLB administrators should be able to manage:
+- Homepage and public website content.
+- Announcements.
+- Help articles.
+- Digital resources.
+- Resource descriptions.
+- Categories.
+- Curriculum structures.
+- Subscription packages.
+- Notification templates.
+- Platform settings.
+
+Educational content should support drafts, review, approval, publication and archiving.
+
+## 5. Maintain consistency
+
+Use a consistent writing style across the entire application.
+
+The tone should be:
+- Human and conversational.
+- Professional and knowledgeable.
+- Educational and encouraging.
+- Clear enough for users with limited technical experience.
+- Appropriate for Kenyan schools and education institutions.
+
+Avoid generic AI phrases, excessive marketing language, unnecessary technical terminology and repetitive descriptions.
+
+## 6. Design considerations
+
+The interface should:
+- Be modern and professional.
+- Follow KLB's approved corporate branding.
+- Work on smartphones, tablets and computers.
+- Have simple and understandable navigation.
+- Use meaningful dashboard cards and tables.
+- Present information in a logical order.
+- Support accessibility.
+- Provide clear feedback after user actions.
+- Avoid unnecessary visual clutter.
+
+Do not make every section look identical. A teacher's workspace should look and feel different from KLB's administration dashboard or a learner's home page.
+
+## 7. Data and functionality
+
+All dynamic information must be connected to the relevant database records.
+
+Do not hardcode statistics, learner results, attendance figures, subscription statuses or reports.
+
+Implement:
+- Appropriate database relationships.
+- Role-based permissions.
+- School-level data separation.
+- Secure authentication.
+- Form validation.
+- Audit logs.
+- Search and filtering.
+- Data export where authorised.
+- Automated backups.
+- Appropriate error handling.
+
+## 8. Important implementation rule
+
+Do not attempt to introduce additional features simply to make the product appear more advanced.
+
+Prioritise the agreed first-release scope:
+- School and user management.
+- Learning management.
+- KLB digital library.
+- Assignments and assessments.
+- Performance reporting.
+- Subscriptions and platform administration.
+
+Future features should be added in planned phases.
+
+## 9. Completion requirements
+
+Before considering the content implementation complete:
+
+- Check every public website page.
+- Check every section in all five user environments.
+- Confirm that the correct content appears for each role.
+- Confirm that forms have appropriate labels and instructions.
+- Confirm that buttons perform their intended actions.
+- Confirm that empty states and error messages are present.
+- Confirm that demonstration content is clearly identified.
+- Confirm that no official KLB content has been invented.
+- Check the desktop, tablet and mobile layouts.
+- Confirm that the system does not display misleading or hardcoded information.
+
+The final result should feel like a thoughtfully prepared education platform, not a software template with generic text added to it.
+
+I insist on these three things:
+
+1. Test with different accounts: Have separate KLB administrator, school administrator, teacher, learner and parent accounts. One administrator account cannot adequately test the entire platform.
+
+2. Test complete workflows: For example, registering a learner is not enough. Follow that learner from registration to class assignment, lesson access, assignment submission, marking and parent reporting.
+
+3. Require evidence: The AI must show actual test results and distinguish between a feature that works, one that is incomplete and one that has not been tested.

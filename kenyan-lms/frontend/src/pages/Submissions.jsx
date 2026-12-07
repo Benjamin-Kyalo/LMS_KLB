@@ -7,6 +7,7 @@ import useTableControls from "../hooks/useTableControls";
 import { api } from "../services/api";
 import { canWriteTeaching } from "../utilities/roles";
 import { formatDateTime } from "../utilities/format";
+import { safeFileUrl } from "../utilities/links";
 import DataTable from "../components/DataTable";
 import Modal from "../components/Modal";
 import RollingLabel from "../components/RollingLabel";
@@ -117,7 +118,11 @@ export default function Submissions() {
           </DialogLead>
           <DialogSection title="Submitted work">
             <p className="muted" style={{ whiteSpace: "pre-wrap" }}>{detail.text_answer || "No written answer was provided."}</p>
-            {detail.attachment && <p><a href={detail.attachment} target="_blank" rel="noreferrer">Open attachment</a></p>}
+            {safeFileUrl(detail.attachment) && (
+              <p>
+                <a href={safeFileUrl(detail.attachment)} target="_blank" rel="noopener noreferrer">Open attachment</a>
+              </p>
+            )}
           </DialogSection>
           {detail.achievement_level && (
             <DialogSection title="Achievement" hint="Resolved from the rubric band for the final percentage.">

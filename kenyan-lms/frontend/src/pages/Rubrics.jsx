@@ -5,7 +5,7 @@ import { useToast } from "../context/ToastContext";
 import { useList } from "../hooks/useApi";
 import useTableControls from "../hooks/useTableControls";
 import { api, listAll } from "../services/api";
-import { canWriteTeaching, isSuperAdmin } from "../utilities/roles";
+import { CAPABILITIES, hasCapability, isSuperAdmin } from "../utilities/roles";
 import DataTable from "../components/DataTable";
 import FormField from "../components/FormField";
 import Modal from "../components/Modal";
@@ -63,7 +63,7 @@ export default function Rubrics() {
   const [form, setForm] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const canWrite = canWriteTeaching(user);
+  const canWrite = hasCapability(user, CAPABILITIES.ASSESSMENTS_MANAGE);
   const platform = isSuperAdmin(user);
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 # Testing checklist
 
-## Verified — KLB Elimu content pack and public enquiry flow, 27 November 2026
+## Verified — KLB Elimu revamp, five environments and public enquiry flow, 27 November 2026
 
 All checks below were run locally against the uncommitted working tree; no
 commit or push was made. Browser console 401 responses from the anonymous
@@ -10,19 +10,29 @@ user-visible error; no JavaScript errors were observed.
 | Check | Command / method | Result |
 |---|---|---|
 | Content-pack parity | Backend theming parity test comparing `backend/apps/theming/site_content.py` with `frontend/src/config/publicContentPack.json` | **Passed**; included in the full backend suite below |
-| Migration forward and reverse | `python manage.py showmigrations theming` for `theming.0009_apply_klb_elimu_content_pack`, plus the round-trip test for the `public_before_klb_elimu_content_pack` snapshot and preserved administrator edits | **Passed**; 0009 is applied and the backup/restore round trip is covered by the backend suite |
+| Migration forward and reverse | `python manage.py showmigrations theming` plus round-trip tests for the `0009`, `0010`, `0011`, `0012`, `0013`, `0014`, `0015`, `0016` and `0017` content snapshots | **Passed**; all nine are applied, each stores the exact prior document and restores administrator edits on reversal |
+| Dashboard guided-path removal | `npm test -- --run src/pages/Dashboard.test.jsx --testTimeout=20000 --maxWorkers=1` plus backend theming migration tests and a saved-content check | **Passed**; 3 Dashboard tests passed, no guided-path heading/link renders, and the saved `public` document contains no removed section titles |
+| Homepage quick-link ribbon removal | `npm test -- --run src/pages/Home.test.jsx`, backend theming migration test and a saved-content check | **Passed**; 8 Homepage tests passed, no "On this page" navigation renders, and the saved `public` document has no `quickLinks`, `ui.onThisPage` or `styles.quick-links` entry |
+| Platform logo and brand details | Focused frontend tests for AppearanceManager, SiteContentManager and Home plus theming API tests | **Passed**; 23 focused frontend tests and 37 theming tests passed, a 128×128 PNG uploaded through `platform-logo`, the same file was rejected for `hero`, protocol-relative logo paths were rejected with a field error, brand/contact wording saved together, and an unsafe runtime logo path did not render |
+| Replacement photography and credits | Browser check of the public homepage/footer against the isolated migrated backend, plus `docs/ASSET_CREDITS.md` | **Passed**; eleven illustrative Pexels photographs replaced the earlier files in place at `1600×900`, source URLs and photographers are recorded, and managed alt text plus the footer credit were updated by migration `0016` |
+| Platform-admin sign-in | Vite temporarily proxied `/api` and `/media` to an isolated backend on `127.0.0.1:8001`, then the platform account signed in through `/admin/login` and Django admin | **Passed**; `/admin` rendered the platform dashboard with a working sign-out control, Django admin reached `Site administration`, and the proxy was restored to port `8000` afterwards |
 | Public enquiry API | Focused backend tests for `POST /api/core/public-enquiries/` (fields, real reference, ignored unknown fields, no PII in `AuditLog`, throttle) and the `SUPER_ADMIN`-only `GET`/`PATCH /api/core/enquiries/` review queue | **Passed**; live POST returned a real `ENQ-…` reference and the admin status PATCH succeeded with a CSRF header |
 | Public routes and contact form | Frontend tests for `/for-schools`, `/for-teachers`, `/for-learners`, `/for-parents`, `/about`, `/help`, `/contact`, `/faq`, `/privacy`, `/terms`, `/acceptable-use`, `/accessibility-statement`, plus submit/error/reference states on `/contact` | **Passed**; all public routes and `/library` rendered in the live browser; the browser contact submission displayed its reference and temporary records were removed |
 | Link sanitisation | Backend and frontend checks that links allow only site paths or full HTTPS; script, data and protocol-relative links are rejected; raw CSS is rejected; background/text pairs meet 4.5:1 contrast | **Passed**; backend/frontend tests and live browser checks found no unsafe links, no raw CSS and no visible `SAMPLE DATA` |
-| Accessibility details | `aria-*` state and accessible-name checks, reduced-motion browser pass, keyboard/focus review and Lighthouse accessibility check | **Passed**; Lighthouse accessibility, best practices and SEO scored **1 / 1 / 1** with zero failures on `/` and `/library`; accessible names were corrected for resource actions and the duplicate chart keys were removed |
-| Full backend suite | `python manage.py test` from `backend/` | **291 tests OK** in 630.934 s |
-| Full frontend suite | `npm test -- --run` from `frontend/` | **53 files / 186 tests passed** in 57.12 s; explicit 20 s timeouts on the longer homepage and registration tests prevent CPU-contention flakes |
+| Accessibility details | `aria-*` state and accessible-name checks, reduced-motion browser pass, keyboard/focus review and Lighthouse accessibility check | **Passed**; Lighthouse accessibility, best practices and SEO scored **1 / 1 / 1** with zero failures on `/`, `/pricing`, `/library` and `/about`; accessible names and focus rings were retained and the duplicate chart keys were removed |
+| Live copy refresh | Focused backend parity and migration round-trip tests for `0017_update_live_copy`, plus a frontend copy sweep | **Passed**; five theming tests passed, default packs match, exact shipped strings are replaced in saved documents, administrator edits survive, and reversal is verbatim; no live `proposed`, `SAMPLE DATA` or implementer-only review notes render |
+| Error and redirect notices | Focused frontend tests for `readableError`, link sanitisation, `AccessDeniedNotice`, `NotFound` and API network failures | **Passed**; 12 new tests cover raw JSON/HTML/stack rejection, unsafe link rejection, visible redirect notices, workspace-aware 404 links and professional network errors |
+| Institution-scoped access | Isolated `lms_fullcheck` API checks for all five seeded roles plus route/sidebar review | **Passed**; guardian fee ledger and reports return 200, all five report endpoints return 200, platform-admin tutor/analytics 403 responses are expected without an institution and those links are hidden, rubric write controls require `assessments.manage`, and admin/low-bandwidth navigation now matches the route guard |
+| Full backend suite | `python manage.py test` from `backend/` with an isolated `DB_NAME` | **319 tests OK** in 796.225 s |
+| Full frontend suite | `npm test -- --testTimeout=20000 --maxWorkers=1` from `frontend/` | **60 files / 221 tests passed** in 319.77 s; explicit 20 s timeouts and one worker prevent CPU-contention flakes |
 | Production build | `npm run build` from `frontend/` | **Passed**; no service worker, PWA manifest, workbox or precache output |
 | Dependency audit | `npm audit --audit-level=moderate` | **0 vulnerabilities** |
 | Django checks | `python manage.py check` and `python manage.py makemigrations --check --dry-run` | **Passed**; no issues and `No changes detected` |
 | Whitespace check | `git diff --check` | **Passed**; only CRLF conversion warnings, no whitespace errors |
 | API smoke tests | Live requests for health, theming site content, public enquiry submission and the platform-admin review queue | **Passed**; health 200, site-content 200, enquiry 201 with reference, four temporary role logins 200 with correct roles, `/auth/me/` 200, review list 200 and status PATCH 200; temporary users and enquiries were deleted afterwards |
-| Live browser / Lighthouse | Desktop and narrow-viewport passes over the new public routes and contact form, console check and Lighthouse scores | **Passed**; the public menu switches to its labelled button before tablet-width overflow, `/` and `/library` scored 1 / 1 / 1 with no failures, and admin/teacher/learner/guardian screens rendered without JavaScript console errors |
+| Five-account workflow | `python manage.py test apps.core.tests.test_complete_workflow` | **3 tests OK** in 89.560 s; real API calls cover KLB administrator, school administrator, teacher, learner and guardian through submission, rubric grading, progress, guardian linkage and role isolation; bootstrap gaps are named in the test docstring |
+| Demonstration seeder | `python manage.py test apps.core.tests.test_seed_demo` and a local `seed_demo` run | **5 tests OK**; exact fractions wording, labelled demonstration records, no invented KLB title/ISBN/publisher, and complete onboarding flags with an approved teacher and verified guardian link |
+| Live browser / Lighthouse | Desktop and narrow-viewport passes over public routes, the five role environments and a console check | **Passed**; the public menu switches to its labelled button before tablet-width overflow, `/`, `/pricing`, `/library` and `/about` scored 1 / 1 / 1 with no failures, and the KLB administrator, school administrator, teacher, learner and parent screens rendered without JavaScript errors or visible `SAMPLE DATA` |
 
 Operational items needing owner/production access remain listed in
 `PRODUCTION_CONFIGURATION.md` and `HANDOVER_REPORT.md`; they are not claimed as
@@ -33,13 +43,14 @@ environment.
 
 | Check | Command / method | Result |
 |---|---|---|
-| Homepage regression | `npm test -- --run src/pages/Home.test.jsx` | **7 tests passed**; covers the skip link, reading indicator, dismissible announcement, quick links, readiness checklist, routines, access table, usability notes, support callout and back-to-top behaviour |
+| Homepage regression | `npm test -- --run src/pages/Home.test.jsx` | **8 tests passed**; covers the skip link, reading indicator, dismissible announcement, the retired quick-link ribbon's absence, readiness checklist, routines, access table, usability notes, support callout and back-to-top behaviour |
 | Final frontend suite | `npm test -- --run --maxWorkers=2` | **51 files / 175 tests passed**. The default fully parallel run hit a few 5s timeouts while the backend suite was competing for CPU; the two-worker rerun passed cleanly |
 | Production build | `npm run build` | Passed; no service worker, PWA manifest or workbox files |
 | Dependency audit | `npm audit --audit-level=moderate` | **0 vulnerabilities** |
 | Backend theming checks | `$env:DB_NAME="lms_extra_homepage_check"; python manage.py test apps.theming --verbosity 1 --noinput` | **22 tests OK**; new copy, safe-link validation and section styles covered |
 | Migration and system checks | `python manage.py migrate theming`, `python manage.py check`, `python manage.py makemigrations --check --dry-run` | `theming.0008_add_public_homepage_extras` applied; system check clean; `No changes detected` |
-| Live browser audit | Accessibility snapshot and console on `http://127.0.0.1:5173/` | Announcement, quick links, routines, access table, checklist, usability notes, support callout, skip link, reading indicator and back-to-top all render; 0 unnamed links and 0 console errors |
+| Live browser audit | Accessibility snapshot and console on `http://localhost:5173/` | Announcement, routines, access table, checklist, usability notes, support callout, skip link, reading indicator and back-to-top all render; the retired quick-link ribbon is absent; 0 unnamed links and 0 console errors |
+| Fallback dev-port CSRF | Browser POST to `/api/auth/login/` from `http://localhost:5174` with a valid CSRF token | **Passed**; the origin is now trusted, so empty credentials return a 400 validation error instead of a 403 origin failure |
 | Lighthouse | In-app Chromium on `/` | Accessibility **1**, Best Practices **1**, SEO **1**, 0 failures after the support heading contrast fix |
 | Whitespace check | `git diff --check` | No whitespace errors; only the existing CRLF normalization warnings |
 
@@ -101,12 +112,12 @@ secrets and integration credentials were never printed.
 | Focused backend photo/library suite | `python -m pytest apps/theming/tests apps/content/tests` | **44 passed**; artwork serialization, photo remove/reset endpoints and school-admin photo permissions are covered |
 | Library migration/data | `python manage.py migrate content`, then a Django shell check | `content.0003_public_library_thumbnails` applied; public books use verified OER titles and local covers, public resources use curated links and local thumbnails |
 | Shared photo migration/data | `python manage.py migrate theming`, then a Django shell check | `theming.0005_set_shared_hero_photo` applied; stored and public `hero.imageSrc` both resolve to `/images/hero-community.png` |
-| Active palette/data | Django shell check after final verification | Eight built-ins remain; Plum Harvest (`plum-harvest`) is the single active palette, matching the fresh-install default |
+| Active palette/data | Django shell check after final verification | Nine built-ins remain; KLB Navy and Gold (`klb-navy-gold`) is the single active palette, matching the fresh-install default |
 | Frontend production build | `npm run build` from `frontend/` | Success; `dist` contains `hero-community.png` and no service worker, PWA manifest, workbox or precache files. The existing main JS chunk-size warning remains non-blocking |
 | Dependency audit | `npm audit --audit-level=moderate` | **0 vulnerabilities** |
 | Django checks | `python manage.py check`, `python manage.py makemigrations --check --dry-run` | No issues; `No changes detected` |
 | Photo upload 400 reproduction | Django APIClient with a `success.jpg` (1200×1200) and a `skill 2.jpg` (236×314) against `/api/theming/site-content/image/`, rolled back after the request | Valid file returned `201`; the undersized file returned `400` with `image: Use a photo at least 640×360 pixels.`. The Photos card now blocks that file before the request and shows the reason inline |
-| Button interaction sweep | Full frontend suite plus a source grep for plain action labels | Common visible action labels use `RollingLabel`; destructive actions use `HoldToConfirmButton`; busy labels stay plain; accessible names, focus rings, reduced motion and dialog semantics are preserved |
+| Button interaction sweep | Full frontend suite plus a source grep for plain action labels | `RollingLabel` is static; `AnimatedSubmitButton` has no press animation; destructive actions use `HoldToConfirmButton`; busy labels stay visible; accessible names, focus rings, reduced motion and dialog semantics are preserved |
 
 Deployment/runtime and assistive-technology checks are still required. The
 project is **not production-ready**; see `SECURITY_AUDIT.md`.
@@ -314,12 +325,12 @@ theming suite passes **15 tests**; every new ramp passes the same WCAG text
 contrast validator used by the admin form. `makemigrations --check --dry-run`
 reports no changes.
 
-**Current palette status (25 November 2026):** the historical rounds above left
-Ocean Blue Serenity active. The local `theming.0004_seed_and_activate_plum_harvest`
-migration has since been applied: eight built-in palettes are seeded, including
-Plum Harvest (`plum-harvest`, from `color 7.png`), and Plum Harvest is verified
-active and is the fresh-install default. Full re-verification is being run
-separately; the recorded result numbers above are unchanged.
+**Current palette status (27 November 2026):** the historical rounds above left
+Ocean Blue Serenity active, then Plum Harvest became active after
+`theming.0004_seed_and_activate_plum_harvest`. The later
+`theming.0011_navy_gold_and_managed_ui` migration added blueprint-derived KLB
+Navy and Gold as the ninth built-in and made it active and the fresh-install
+default. The recorded result numbers above belong to their dated rounds.
 
 ## Earlier results — 23 November 2026
 

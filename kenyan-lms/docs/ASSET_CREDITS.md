@@ -2,36 +2,37 @@
 
 ## Photography
 
-The site uses eleven locally hosted photographs: seven supplied by the project
-owner and four illustrative stock photos downloaded from Unsplash. Nine are
-active defaults and two are retained assets. The stock photos are not pictures
-of Kenyan Literature Bureau staff, schools or learners. Attribution is not
-required by the [Unsplash License](https://unsplash.com/license), but the source
-image URLs are kept here for traceability.
+The site uses eleven locally hosted, illustrative stock photographs sourced
+from Pexels. Nine are active defaults and two are retained assets. They are
+ordinary illustrative pictures and are not photographs of Kenyan Literature
+Bureau staff, schools, learners or families. Attribution is not required by the
+[Pexels License](https://www.pexels.com/license/), but the source URLs are kept
+here for traceability. Each source was cropped to `1600×900` and saved under the
+existing local filename so component paths and tests remain valid.
 
-| Local file | Used for | Source image |
-|---|---|---|
-| `frontend/public/images/hero-community.png` | Homepage hero | Supplied by project owner, 25 November 2026 |
-| `frontend/public/images/workspace-skill.jpg` | Learning workspace card | Supplied by project owner, 25 November 2026 |
-| `frontend/public/images/workspace-education.jpg` | School-day workspace card | Supplied by project owner, 25 November 2026 |
-| `frontend/public/images/insight-success.jpg` | Progress insight panel | Supplied by project owner, 25 November 2026 |
-| `frontend/public/images/signin-time.jpg` | Sign-in story | Supplied by project owner, 25 November 2026 |
-| `frontend/public/images/register-learn.jpg` | Registration story | Supplied by project owner, 25 November 2026 |
-| `frontend/public/images/tutor-brain.jpg` | Learner/parent tutor workspace | Supplied by project owner, 25 November 2026 |
-| `frontend/public/images/digital-library.jpg` | Digital-publishing workspace card | `https://images.unsplash.com/photo-1507842217343-583bb7270b66` |
-| `frontend/public/images/hero-students.jpg` | Homepage library spotlight | `https://images.unsplash.com/photo-1523240795612-9a054b0db644` |
-| `frontend/public/images/family-progress.jpg` | Retained asset; no longer active | `https://images.unsplash.com/photo-1758687126375-e2c1683219e9` |
-| `frontend/public/images/teachers-lesson.jpg` | Retained asset; no longer active | `https://images.unsplash.com/photo-1509062522246-3755977927d7` |
+| Local file | Used for | Pexels photo | Source image |
+|---|---|---|---|
+| `frontend/public/images/hero-community.png` | Homepage hero | [40807445](https://www.pexels.com/photo/40807445/), THEO LORDSON | `https://images.pexels.com/photos/40807445/pexels-photo-40807445.jpeg?auto=compress&cs=tinysrgb&w=1600` |
+| `frontend/public/images/workspace-skill.jpg` | Learning workspace card | [5940706](https://www.pexels.com/photo/5940706/), Kampus Production | `https://images.pexels.com/photos/5940706/pexels-photo-5940706.jpeg?auto=compress&cs=tinysrgb&w=1600` |
+| `frontend/public/images/workspace-education.jpg` | School-day workspace card | [9159042](https://www.pexels.com/photo/9159042/), Mikhail Nilov | `https://images.pexels.com/photos/9159042/pexels-photo-9159042.jpeg?auto=compress&cs=tinysrgb&w=1600` |
+| `frontend/public/images/digital-library.jpg` | Digital-publishing workspace card | [16420473](https://www.pexels.com/photo/16420473/), Ludovic Delot | `https://images.pexels.com/photos/16420473/pexels-photo-16420473.jpeg?auto=compress&cs=tinysrgb&w=1600` |
+| `frontend/public/images/insight-success.jpg` | Progress insight panel | [5940841](https://www.pexels.com/photo/5940841/), Kampus Production | `https://images.pexels.com/photos/5940841/pexels-photo-5940841.jpeg?auto=compress&cs=tinysrgb&w=1600` |
+| `frontend/public/images/hero-students.jpg` | Homepage library spotlight | [35545648](https://www.pexels.com/photo/35545648/), Yusuf Çelik | `https://images.pexels.com/photos/35545648/pexels-photo-35545648.jpeg?auto=compress&cs=tinysrgb&w=1600` |
+| `frontend/public/images/signin-time.jpg` | Sign-in story | [8926900](https://www.pexels.com/photo/8926900/), Thirdman | `https://images.pexels.com/photos/8926900/pexels-photo-8926900.jpeg?auto=compress&cs=tinysrgb&w=1600` |
+| `frontend/public/images/register-learn.jpg` | Registration story | [4260325](https://www.pexels.com/photo/4260325/), August de Richelieu | `https://images.pexels.com/photos/4260325/pexels-photo-4260325.jpeg?auto=compress&cs=tinysrgb&w=1600` |
+| `frontend/public/images/tutor-brain.jpg` | Learner/parent tutor workspace | [6986442](https://www.pexels.com/photo/6986442/), cottonbro studio | `https://images.pexels.com/photos/6986442/pexels-photo-6986442.jpeg?auto=compress&cs=tinysrgb&w=1600` |
+| `frontend/public/images/family-progress.jpg` | Retained asset; no longer active | [4260485](https://www.pexels.com/photo/4260485/), August de Richelieu | `https://images.pexels.com/photos/4260485/pexels-photo-4260485.jpeg?auto=compress&cs=tinysrgb&w=1600` |
+| `frontend/public/images/teachers-lesson.jpg` | Retained asset; no longer active | [5905554](https://www.pexels.com/photo/5905554/), Katerina Holmes | `https://images.pexels.com/photos/5905554/pexels-photo-5905554.jpeg?auto=compress&cs=tinysrgb&w=1600` |
 
 All active photo slots are administrator-changeable from **Appearance →
 Photos**; uploading a file publishes it immediately. The images are served from
 `frontend/public/images` rather than hotlinked, so the public site does not
-depend on a third-party CDN at runtime. The stock images are ordinary JPEG
-files; the supplied hero photograph is a PNG. The two small reference images
-`skill 2.jpg` and `image.png` were not used because they do not meet the
-managed-photo dimensions. The second homepage enhancement set added no new
-photographs: the announcement, quick links, routines, access guide, usability
-notes, support callout and back-to-top control are text or CSS only.
+depend on a third-party CDN at runtime. The original files were backed up before
+replacement, and the two small reference images `skill 2.jpg` and `image.png`
+were not used because they do not meet the managed-photo dimensions. The second
+homepage enhancement set added no new photographs: the announcement, routines,
+access guide, usability notes, support callout and back-to-top control are text
+or CSS only.
 
 ## Library artwork
 

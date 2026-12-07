@@ -27,7 +27,7 @@ by the migration. The capability rules are recorded in the next section.
 - Backend dependency audit: `pip-audit -r requirements.txt` reported no known vulnerabilities after `Pillow` was updated to `13.0.0`.
 - Focused backend auth/account/core/tutor/KEMIS/security suite: passing after fixes to throttle override handling, user-list scoping, and tutor provider tests.
 - Focused learner/fee/attendance/analytics/institution read-scoping suite: `56 passed` after adding family-scoped reads, profile allowlists, CSV caps, and generic learner-link errors.
-- Final full backend suite: `221 passed`; no failures or errors; Django system check identified no issues.
+- Full backend suite after the KLB Elimu revamp: `319 tests OK`; no failures or errors; Django system check identified no issues.
 - Production settings check with placeholder production values: `manage.py check --deploy` reported no issues.
 - Git-history scan: no actual credentials were found committed; only placeholder names in `.env.example` and documentation.
 - Clean production build contains only `index.html`, hashed CSS/JS assets, `robots.txt`, SVG marks, and local images.
@@ -116,8 +116,8 @@ by the migration. The capability rules are recorded in the next section.
 - Security headers middleware applies configured headers and `Cache-Control: no-store` to authenticated `/api/` responses.
 - Production sets CSP, Permissions-Policy, COOP, CORP, `X-Frame-Options: DENY`, nosniff, and referrer policy. Curated video embeds are explicitly allowlisted in the default CSP.
 - Request bodies and uploads are bounded; production defaults cap normal request memory and upload size at 5 MiB.
-- Managed photo endpoints and the site-content PATCH require `SUPER_ADMIN` or `ADMIN`, or a custom role whose picked capabilities include `admin.access` and `appearance.manage` (backend-enforced). Uploads accept only JPG/PNG/WebP within 5 MB and ≥640×360 px, check the extension, file bytes and decoded image, write generated filenames under `media/site-content/<slot>/`, and audit every publish, remove and reset. Section styles accept only six-digit hex colours and fixed corner/spacing choices; raw CSS is rejected, saved values are scoped to one section, and a background/text pair must reach 4.5:1 contrast. Semantic status colours stay fixed.
-- Built-in palettes are seed data, not executable code. The eight built-in palettes include six supplied-image ramps; Plum Harvest (`plum-harvest`, from `color 7.png`) keeps the exact swatches `#291720`, `#820263`, `#D90368`, `#04A777` and `#FB8B24`, is the current active/fresh-install default after `theming.0004_seed_and_activate_plum_harvest`, and derives AA-safe text shades. Admin edits still pass the same hex-format and 4.5:1 text-contrast validation.
+- Managed image endpoints and the site-content PATCH require `SUPER_ADMIN` or `ADMIN`, or a custom role whose picked capabilities include `admin.access` and `appearance.manage` (backend-enforced). Uploads accept only JPG/PNG/WebP within 5 MB, with a 640×360 px minimum for photographs and a 64×64 px minimum for the `platform-logo` slot; the server checks the extension, file bytes and decoded image, writes generated filenames under `media/site-content/<slot>/`, and audits every publish, remove and reset. Logo paths are validated with the same safe-link rule as photographs, and an unsafe runtime value does not render. Section styles accept only six-digit hex colours and fixed corner/spacing choices; raw CSS is rejected, saved values are scoped to one section, and a background/text pair must reach 4.5:1 contrast. Semantic status colours stay fixed.
+- Built-in palettes are seed data, not executable code. The nine built-in palettes include six supplied-image ramps plus blueprint-derived KLB Navy and Gold (`klb-navy-gold`), which keeps the exact swatches `#0F2D52`, `#1B4F82`, `#2D6DA8`, `#C9971E` and `#E9B73C`, is the current active/fresh-install default after `theming.0011_navy_gold_and_managed_ui`, and derives AA-safe text shades. Admin edits still pass the same hex-format and 4.5:1 text-contrast validation.
 
 ### Dependencies and offline/native removal
 
@@ -182,8 +182,8 @@ is in `PRODUCTION_CONFIGURATION.md`, section 5.
 
 | Check | Result |
 | --- | --- |
-| Full backend suite | `221 passed`; no failures or errors; system check clean |
-| Frontend suite | `98 passed across 32 files` |
+| Full backend suite | `319 tests OK`; no failures or errors; system check clean |
+| Frontend suite | KLB Elimu revamp: `221 passed across 60 files` |
 | Frontend production build | Passed; no PWA/service-worker/manifest artifacts |
 | Frontend dependency audit | `0 vulnerabilities` |
 | Backend dependency audit | No known vulnerabilities |

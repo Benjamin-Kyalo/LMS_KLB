@@ -7,8 +7,7 @@ import DataTable from "../components/DataTable";
 import FormField from "../components/FormField";
 import RollingLabel from "../components/RollingLabel";
 import { statusTag } from "../utilities/format";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
+import { readableError } from "../utilities/errorCopy";
 
 // Local export staging. Nothing is transmitted to KEMIS from this page.
 export default function KemisExports() {
@@ -22,6 +21,16 @@ export default function KemisExports() {
   const [busy, setBusy] = useState(false);
 
   const options = datasets.data?.datasets || datasets.data || [];
+
+  async function download(row) {
+    const extension = String(row.format || "CSV").toLowerCase();
+    const name = `kemis-${row.reference || row.id}.${extension}`;
+    try {
+      await api.download(`/kemis/exports/${row.id}/download/`, name);
+    } catch (err) {
+      push(readableError(err, "The export could not be downloaded. Try again."), "error");
+    }
+  }
 
   async function generate(e) {
     e.preventDefault();
@@ -39,7 +48,7 @@ export default function KemisExports() {
       push("Export generated and stored locally.", "success");
       reload();
     } catch (err) {
-      push(err.message, "error");
+      push(readableError(err, "The export could not be generated. Check the filters and try again."), "error");
     } finally {
       setBusy(false);
     }
@@ -101,7 +110,7 @@ export default function KemisExports() {
             <div className="notice success" role="status">
               {result.record_count ?? 0} records staged.
               {result.id && (
-                <> <a href={`${API_BASE}/kemis/exports/${result.id}/download/`}>Download {format}</a></>
+                <> <button type="button" className="button-link secondary" onClick={() => download(result)}>Download {format}</button></>
               )}
             </div>
             {Array.isArray(result.preview) && result.preview.length > 0 && (
@@ -131,12 +140,14 @@ export default function KemisExports() {
             { key: "status", label: "Status", render: (r) => statusTag(r.status) },
             {
               key: "_download", label: "File", render: (row) => (
-                <a
-                  href={`${API_BASE}/kemis/exports/${row.id}/download/`}
+                <button
+                  type="button"
+                  className="ghost small"
+                  onClick={() => download(row)}
                   aria-label={`Download ${row.format || "export"} ${row.reference || ""}`.trim()}
                 >
                   Download {row.format || "file"}
-                </a>
+                </button>
               ),
             },
           ]}

@@ -156,7 +156,7 @@ assignments due, messages, profile.
 **Fields:** full name, relationship, phone, email, preferred language, learner
 identifier or linking request.
 
-**Flow:** self-register → learner link proposed → admin/verification confirms
+**Flow:** self-register → learner link submitted → admin/verification confirms
 link → guardian signs in → `/portal` guardian dashboard. Staff can also link
 from either side: **Link guardian** on Learners and **Link learner** on
 Guardians both use `POST /api/learners/guardian-links/`; search options show a

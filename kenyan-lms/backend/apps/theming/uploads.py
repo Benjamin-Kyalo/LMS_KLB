@@ -11,6 +11,7 @@ from rest_framework.exceptions import ValidationError
 
 HERO_IMAGE_MAX_BYTES = 5 * 1024 * 1024
 HERO_IMAGE_MIN_SIZE = (640, 360)
+BRAND_LOGO_MIN_SIZE = (64, 64)
 HERO_IMAGE_FORMATS = {
     "JPEG": {".jpg", ".jpeg"},
     "PNG": {".png"},
@@ -21,20 +22,27 @@ HERO_IMAGE_CONTENT_TYPES = {
 }
 
 
-def validate_hero_image(upload):
-    """Return a safe extension after checking size, bytes and dimensions."""
+def validate_hero_image(
+    upload, min_size=HERO_IMAGE_MIN_SIZE, noun="photo",
+):
+    """Return a safe extension after checking size, bytes and dimensions.
+
+    Photo slots keep the original 640×360 minimum. The platform logo uses a
+    smaller minimum because a brand mark is often a compact raster image; all
+    files still have to be a real JPG, PNG or WebP with matching bytes.
+    """
     if upload is None:
-        raise ValidationError({"image": "Choose a photo to upload."})
+        raise ValidationError({"image": f"Choose a {noun} to upload."})
     if upload.size > HERO_IMAGE_MAX_BYTES:
-        raise ValidationError({"image": "The photo must be 5 MB or smaller."})
+        raise ValidationError({"image": f"The {noun} must be 5 MB or smaller."})
 
     extension = os.path.splitext(upload.name or "")[1].lower()
     if extension not in {ext for options in HERO_IMAGE_FORMATS.values() for ext in options}:
-        raise ValidationError({"image": "Use a JPG, PNG or WebP photo."})
+        raise ValidationError({"image": f"Use a JPG, PNG or WebP {noun}."})
 
     content_type = getattr(upload, "content_type", "")
     if content_type and content_type not in HERO_IMAGE_CONTENT_TYPES:
-        raise ValidationError({"image": "Use a JPG, PNG or WebP photo."})
+        raise ValidationError({"image": f"Use a JPG, PNG or WebP {noun}."})
 
     try:
         upload.seek(0)
@@ -54,10 +62,10 @@ def validate_hero_image(upload):
             pass
 
     if image_format not in HERO_IMAGE_FORMATS or extension not in HERO_IMAGE_FORMATS[image_format]:
-        raise ValidationError({"image": "The photo bytes do not match its file name."})
-    if width < HERO_IMAGE_MIN_SIZE[0] or height < HERO_IMAGE_MIN_SIZE[1]:
+        raise ValidationError({"image": f"The {noun} bytes do not match its file name."})
+    if width < min_size[0] or height < min_size[1]:
         raise ValidationError({
-            "image": f"Use a photo at least {HERO_IMAGE_MIN_SIZE[0]}×{HERO_IMAGE_MIN_SIZE[1]} pixels.",
+            "image": f"Use a {noun} at least {min_size[0]}×{min_size[1]} pixels.",
         })
     return extension
 

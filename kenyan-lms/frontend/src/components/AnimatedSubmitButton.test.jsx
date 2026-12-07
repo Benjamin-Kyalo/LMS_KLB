@@ -3,23 +3,19 @@ import { describe, expect, it, vi } from "vitest";
 import AnimatedSubmitButton from "./AnimatedSubmitButton";
 
 describe("AnimatedSubmitButton", () => {
-  it("keeps the label readable and restores the normal class after the click animation", () => {
+  it("keeps the label readable before and after a click", () => {
     render(<AnimatedSubmitButton>Sign in</AnimatedSubmitButton>);
     const button = screen.getByRole("button", { name: "Sign in" });
 
-    expect(button.querySelector(".rolling-label-static").textContent).toBe("Sign in");
+    expect(button.textContent).toContain("Sign in");
     expect(button.className).not.toContain("is-pressed");
 
     fireEvent.click(button);
-    expect(button.querySelector(".rolling-label-static").textContent).toBe("Sign in");
-    expect(button.className).toContain("is-pressed");
-
-    fireEvent.animationEnd(button, { animationName: "authPress" });
+    expect(button.textContent).toContain("Sign in");
     expect(button.className).not.toContain("is-pressed");
-    expect(button.querySelector(".rolling-label-static").textContent).toBe("Sign in");
   });
 
-  it("forwards click handlers and does not animate while disabled", () => {
+  it("forwards click handlers and does nothing while disabled", () => {
     const onClick = vi.fn();
     render(<AnimatedSubmitButton disabled onClick={onClick}>Create account</AnimatedSubmitButton>);
     const button = screen.getByRole("button", { name: "Create account" });
@@ -27,6 +23,6 @@ describe("AnimatedSubmitButton", () => {
     fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
     expect(button.className).not.toContain("is-pressed");
-    expect(button.querySelector(".rolling-label-static").textContent).toBe("Create account");
+    expect(button.textContent).toContain("Create account");
   });
 });

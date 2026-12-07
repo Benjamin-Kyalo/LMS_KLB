@@ -26,10 +26,10 @@ describe("public homepage", () => {
     expect(screen.getByText("Work only inside your own learner record")).toBeTruthy();
     expect(screen.getByText("My courses and textbook library")).toBeTruthy();
 
-    await user.click(screen.getByRole("button", { name: "Parents & guardians" }));
-    expect(screen.getByRole("button", { name: "Parents & guardians" }).getAttribute("aria-pressed"))
+    await user.click(screen.getByRole("button", { name: "Parents / guardians" }));
+    expect(screen.getByRole("button", { name: "Parents / guardians" }).getAttribute("aria-pressed"))
       .toBe("true");
-    expect(screen.getByRole("link", { name: "Guardian workspace" }).getAttribute("href"))
+    expect(screen.getByRole("link", { name: "Parent / guardian workspace" }).getAttribute("href"))
       .toBe("/login?role=GUARDIAN");
     expect(screen.getByText("View progress for the learners linked to you")).toBeTruthy();
     expect(screen.getByText("Linked learner progress")).toBeTruthy();
@@ -45,13 +45,10 @@ describe("public homepage", () => {
     expect(screen.queryByRole("button", { name: "Content managers" })).toBeNull();
 
     const hrefs = [...container.querySelectorAll("a")].map((link) => link.getAttribute("href") || "");
-    const quickNav = screen.getByRole("navigation", { name: DEFAULT_SITE_CONTENT.quickLinks.title });
-    const quickHrefs = [...quickNav.querySelectorAll("a")].map((link) => link.getAttribute("href"));
     expect(hrefs.filter((href) => href === "/register")).toHaveLength(0);
     expect(screen.getAllByRole("link", { name: DEFAULT_SITE_CONTENT.header.signInLabel }))
       .toHaveLength(1);
-    expect(new Set(quickHrefs).size).toBe(quickHrefs.length);
-    DEFAULT_SITE_CONTENT.quickLinks.links.forEach((item) => expect(quickHrefs).toContain(item.href));
+    expect(screen.queryByRole("navigation", { name: "On this page" })).toBeNull();
     expect(screen.queryByText(/Quick access/)).toBeNull();
   }, 20000);
 
@@ -60,11 +57,11 @@ describe("public homepage", () => {
 
     expect(screen.getByRole("heading", { name: /Three connected ways to use KLB/ })).toBeTruthy();
     expect(screen.getByRole("heading", { name: /A clearer picture of learning/ })).toBeTruthy();
-    expect(screen.getByAltText("Learner practising a school skill")).toBeTruthy();
-    expect(screen.getByAltText("Education and school records in use")).toBeTruthy();
-    expect(screen.getByAltText("Library shelves holding reference books")).toBeTruthy();
-    expect(screen.getByAltText("Students and teachers in a school learning space")).toBeTruthy();
-    expect(screen.getByAltText("A learner celebrating academic progress")).toBeTruthy();
+    expect(screen.getByAltText("Illustrative photo of a teacher supporting a learner using a laptop")).toBeTruthy();
+    expect(screen.getByAltText("Illustrative photo of students working with laptops in a classroom")).toBeTruthy();
+    expect(screen.getByAltText("Illustrative photo of students studying with laptops and books in a library")).toBeTruthy();
+    expect(screen.getByAltText("Illustrative photo of a teacher helping learners in a classroom")).toBeTruthy();
+    expect(screen.getByAltText("Illustrative photo of students celebrating success with a high five")).toBeTruthy();
     expect(container.querySelector('img[src="/images/hero-community.png"]')).toBeTruthy();
     expect(container.querySelector('img[src="/images/insight-success.jpg"]')).toBeTruthy();
     expect(screen.getByText("Attendance, assessments and courses")).toBeTruthy();
@@ -137,6 +134,39 @@ describe("public homepage", () => {
     expect(screen.getByRole("link", { name: "External guide" }).getAttribute("href")).toBe("/");
   });
 
+  it("renders an uploaded platform logo safely and keeps the text mark as fallback", () => {
+    const first = render(<MemoryRouter><Home /></MemoryRouter>);
+    expect(first.container.querySelector(".public-mark").textContent)
+      .toBe(DEFAULT_SITE_CONTENT.header.brand.mark);
+    expect(first.container.querySelector(".public-brand-logo")).toBeNull();
+
+    cleanup();
+    window.__KLB_SITE_CONFIG__ = {
+      content: {
+        header: {
+          brand: {
+            logoSrc: "/media/site-content/platform-logo/klb.png",
+            logoAlt: "KLB Elimu logo",
+          },
+        },
+      },
+    };
+    const custom = render(<MemoryRouter><Home /></MemoryRouter>);
+    const logo = custom.container.querySelector(".public-brand-logo");
+    expect(logo.getAttribute("src")).toBe("/media/site-content/platform-logo/klb.png");
+    expect(logo.getAttribute("alt")).toBe("KLB Elimu logo");
+    expect(custom.container.querySelector(".public-mark")).toBeNull();
+
+    cleanup();
+    window.__KLB_SITE_CONFIG__ = {
+      content: { header: { brand: { logoSrc: "javascript:alert(1)" } } },
+    };
+    const unsafe = render(<MemoryRouter><Home /></MemoryRouter>);
+    expect(unsafe.container.querySelector(".public-brand-logo")).toBeNull();
+    expect(unsafe.container.querySelector(".public-mark").textContent)
+      .toBe(DEFAULT_SITE_CONTENT.header.brand.mark);
+  });
+
   it("renders the editable footer config and supports a runtime override", () => {
     const renderResult = render(<MemoryRouter><Home /></MemoryRouter>);
 
@@ -144,8 +174,8 @@ describe("public homepage", () => {
     expect(screen.queryByText(/Sample data notice/)).toBeNull();
     expect(within(footer).getByText(DEFAULT_FOOTER.name)).toBeTruthy();
     DEFAULT_FOOTER.lines.forEach((line) => expect(within(footer).getByText(line)).toBeTruthy());
-    expect(within(footer).getByRole("link", { name: "Unsplash" }).getAttribute("href"))
-      .toBe("https://unsplash.com/license");
+    expect(within(footer).getByRole("link", { name: "Pexels" }).getAttribute("href"))
+      .toBe("https://www.pexels.com/license/");
 
     cleanup();
     window.__KLB_SITE_CONFIG__ = {
@@ -182,10 +212,10 @@ describe("public homepage", () => {
     window.scrollTo = scrollTo;
     const { container } = render(<MemoryRouter><Home /></MemoryRouter>);
 
-    // 1. Keyboard bypass and 2. a quiet reading-position indicator.
+    // 1. Keyboard bypass and 2. no decorative scroll animation.
     expect(screen.getByRole("link", { name: "Skip to homepage content" }).getAttribute("href"))
       .toBe("#home-content");
-    expect(container.querySelector(".reading-progress")).toBeTruthy();
+    expect(container.querySelector(".reading-progress")).toBeNull();
 
     // 3. A dismissible announcement with a managed internal action.
     expect(screen.getByRole("complementary", { name: "Site announcement" })).toBeTruthy();
@@ -194,8 +224,8 @@ describe("public homepage", () => {
     await user.click(screen.getByRole("button", { name: "Dismiss announcement" }));
     expect(screen.queryByRole("complementary", { name: "Site announcement" })).toBeNull();
 
-    // 4. An on-page quick-link strip with safe, unique destinations.
-    expect(screen.getByRole("navigation", { name: "On this page" })).toBeTruthy();
+    // 4. The retired on-page quick-link strip is absent.
+    expect(screen.queryByRole("navigation", { name: "On this page" })).toBeNull();
     const accessLinks = screen.getAllByRole("link", { name: "See role access" });
     expect(accessLinks.length).toBeGreaterThanOrEqual(1);
     expect(accessLinks.every((link) => link.getAttribute("href") === "/#access")).toBe(true);
@@ -211,7 +241,7 @@ describe("public homepage", () => {
     const accessTable = screen.getByRole("table", { name: "Who sees what by role" });
     expect(accessTable.querySelectorAll("thead th")).toHaveLength(3);
     expect(accessTable.querySelectorAll("tbody tr")).toHaveLength(3);
-    expect(screen.getByRole("rowheader", { name: "Guardians" })).toBeTruthy();
+    expect(screen.getByRole("rowheader", { name: "Parents / guardians" })).toBeTruthy();
 
     // 8. A usability commitment that matches the implemented behaviour.
     expect(screen.getByRole("heading", { name: "Easy to use, by design" })).toBeTruthy();

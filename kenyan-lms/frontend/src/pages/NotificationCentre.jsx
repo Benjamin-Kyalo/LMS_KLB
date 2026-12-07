@@ -10,6 +10,9 @@ import RollingLabel from "../components/RollingLabel";
 import { TableToolbar, TablePagination } from "../components/TableTools";
 import useTableControls from "../hooks/useTableControls";
 import { formatDateTime } from "../utilities/format";
+import { useAppCopy } from "../utilities/appCopy";
+import { readableError } from "../utilities/errorCopy";
+import { safeInternalPath } from "../utilities/links";
 
 const NOTIFICATION_TYPES = [
   ["GENERAL", "General"],
@@ -19,26 +22,33 @@ const NOTIFICATION_TYPES = [
   ["SYSTEM", "System"],
 ];
 
-function readableError(value, fallback) {
-  const text = typeof value === "string" ? value.trim() : "";
-  if (!text || /^[\[{]/.test(text) || /<\/?[A-Za-z][^>]*>/.test(text)) return fallback;
-  return text === "[object Object]" ? fallback : text;
-}
-
 export default function NotificationCentre() {
   const { push } = useToast();
   const { content } = useSiteContent();
+  const copy = useAppCopy();
   const messages = content.messages || {};
-  const somethingWrong = messages.errors?.somethingWrong
-    || "We could not complete that action. Try again, or contact support if the problem continues. Include the reference number shown on this page.";
-  const pageIntroduction = messages.pageIntroductions?.notifications
-    || "Keep track of important updates and messages relevant to your account.";
-  const emptyState = messages.emptyStates?.notifications || {
-    title: "You're all caught up",
-    message: "Important updates will appear here when they arrive.",
+  const somethingWrong = copy(
+    "shared.errors.somethingWrong",
+    messages.errors?.somethingWrong
+      || "We could not complete that action. Try again. If it continues, contact your school administrator or use the Help Centre.",
+  );
+  const pageIntroduction = copy(
+    "shared.pageIntroductions.notifications",
+    messages.pageIntroductions?.notifications
+      || "Keep track of important updates and messages relevant to your account.",
+  );
+  const emptyState = {
+    title: copy("shared.emptyStates.notifications.title", messages.emptyStates?.notifications?.title || "You're all caught up"),
+    message: copy(
+      "shared.emptyStates.notifications.message",
+      messages.emptyStates?.notifications?.message || "Important updates will appear here when they arrive.",
+    ),
   };
-  const searchHint = messages.emptyStates?.resources?.message
-    || "Try changing your search or exploring another category.";
+  const searchHint = copy(
+    "shared.emptyStates.resources.message",
+    messages.emptyStates?.resources?.message || "Try changing your search or exploring another category.",
+  );
+  const notificationExample = copy("notifications.platform.feature");
   const notifications = useList("/communications/notifications/");
   const unread = useResource("/communications/notifications/unread-count/");
   const preferences = useList("/communications/preferences/");
@@ -149,6 +159,7 @@ export default function NotificationCentre() {
           early-warning reviews. They cannot be sent by other users through this page. You can
           choose which events reach you in your notification preferences.
         </p>
+        <p className="muted">For example: {notificationExample}</p>
       </div>
 
       <div className="panel panel-pad" style={{ marginBottom: "1rem" }}>
@@ -265,8 +276,8 @@ export default function NotificationCentre() {
         <Modal title={selected.title} onClose={() => setSelected(null)}>
           <p className="muted">{formatDateTime(selected.created_at)} · {selected.notification_type}</p>
           <p>{selected.body || "No further details were supplied."}</p>
-          {selected.link && (
-            <p><Link className="button-link secondary" to={selected.link}>Go to the related page</Link></p>
+          {safeInternalPath(selected.link) && (
+            <p><Link className="button-link secondary" to={safeInternalPath(selected.link)}>Go to the related page</Link></p>
           )}
           <div className="form-actions">
             <button type="button" className="ghost" onClick={() => setSelected(null)}>

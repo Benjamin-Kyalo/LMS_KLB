@@ -13,8 +13,8 @@ PWA/offline/native item below is historical: the IndexedDB mutation queue,
 sync/conflict pages and banners, service worker, PWA manifest, workbox
 precache, Capacitor config and `frontend/android` / `frontend/ios` were removed.
 Failed mutations now show an error and remain unsaved; uploads need a live
-connection. The homepage hero now has an accessible canvas particle headline
-with a real `<h1>`. Authentication is session-cookie based with CSRF and
+connection. The public headlines are now plain, always-visible `<h1>` elements;
+the earlier canvas particle headline is unused historical code. Authentication is session-cookie based with CSRF and
 `/api/auth/me/` identity reads. A separate 26 November 2026 narrow,
 env-driven low-bandwidth mode is off by default; see `OFFLINE_MODE_REVERSAL.md`.
 See `README.md` and `SECURITY_AUDIT.md`.
@@ -75,7 +75,16 @@ core architecture:
 | Bounded modules | Fees ledger, approval workflow, KEMIS staging, local/deterministic tutor, analytics snapshots/remediation | Keep the approved boundaries; do not turn them into payments, transmission or AI decisions |
 | PWA/offline | **Historical:** `vite-plugin-pwa`, network-first API cache, IndexedDB mutation queue, auto-sync and conflict UI existed at audit time | **Removed.** Do not rebuild; failed mutations show an error and stay unsaved |
 | Theming | `ThemePalette` catalogue, one active palette, public active endpoint, admin CRUD/activation, contrast validation, `ThemeProvider`, CSS variables, chart/meta derivation | Keep as the branding baseline; `ADMIN` and custom roles with `appearance.manage` have access. Homepage canvas hero must keep a real `<h1>` and reduced-motion support |
-| Verification | **Historical at audit time:** backend 100 passed, frontend 62 across 22 files, build with 7 precache entries, audit 0 vulnerabilities, Django check clean | Current: frontend 101 across 32 files, full backend 221 passed, clean web-only build, audit 0 vulnerabilities; focused backend suite 71 passing; reduced-motion browser checks passed under forced media, assistive-technology review pending |
+| Verification | **Historical at audit time:** backend 100 passed, frontend 62 across 22 files, build with 7 precache entries, audit 0 vulnerabilities, Django check clean | Current: frontend 221 across 60 files, full backend 319 tests OK, clean web-only build, audit 0 vulnerabilities; focused backend suite 71 passing; five role workspaces and reduced motion browser-checked, assistive-technology review pending |
+
+The shared dashboard no longer includes the guided-path panel or its managed
+"Needs your attention", "Items Requiring Attention" and "To Do" copy. Its KPI
+cards, charts and analytics link remain. The public homepage also no longer
+renders the screenshot-identified "On this page" quick-link ribbon; its label,
+links and per-section style controls were retired in content and saved copy.
+Administrators can upload a managed KLB Elimu platform logo through the Photos
+tab and edit the platform name, tagline and public contact details in the
+Platform brand Words group.
 
 ## Gap assessment against the new target
 

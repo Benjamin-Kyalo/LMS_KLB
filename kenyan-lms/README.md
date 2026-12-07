@@ -3,8 +3,8 @@
 An integrated, browser-based digital education platform for Kenyan learning
 institutions. It combines a **Learning Management System (LMS)**, a **Student
 Information System (SIS)** and a **Digital Content and Publishing Platform** in
-one maintainable codebase. KLB Elimu is a proposed digital learning initiative,
-subject to organisational approval.
+one maintainable codebase. KLB Elimu is a digital learning platform in active
+development.
 
 > **Location:** `C:\Users\Admin IT\Downloads\LMS\LMS\kenyan-lms`
 > This folder sits inside the GitHub Desktop repository, so changes sync
@@ -38,7 +38,7 @@ mode, Phase 8 is partial and Phase 9 is not complete. **This project is not
 - `/` is the public KLB Elimu homepage, with no administrator link. A role
   selector shows the rights and content for each audience. Managed public pages
   include `/for-schools`, `/for-teachers`, `/for-learners`, `/for-parents`,
-  `/about`, `/help`, `/contact`, `/faq`, `/privacy`, `/terms`,
+  `/about`, `/help`, `/contact`, `/faq`, `/pricing`, `/privacy`, `/terms`,
   `/acceptable-use` and `/accessibility-statement`; `/academic-terms` is the
   legacy school-term editor, not the public Terms of Use. Administrators edit
   the header, footer, homepage, public pages, role cards, library and sign in

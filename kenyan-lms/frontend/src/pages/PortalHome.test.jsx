@@ -27,8 +27,15 @@ describe("guardian portal home", () => {
 
   it("explains that learner data stays hidden until a link is verified", () => {
     render(<MemoryRouter><PortalHome /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: /Habari, Amina/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Welcome, Amina." })).toBeTruthy();
+    expect(screen.getByText(
+      "Stay connected to your child's learning. Here you can follow school updates, review progress and keep up with the activities that matter.",
+    )).toBeTruthy();
+    expect(screen.getByText(
+      "A little interest, a timely conversation and encouragement at home can make a difference.",
+    )).toBeTruthy();
     expect(screen.getByText(/Reports open after your school verifies the link/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Recent School Updates" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Complete setup →" }).getAttribute("href")).toBe("/onboarding");
   });
 });

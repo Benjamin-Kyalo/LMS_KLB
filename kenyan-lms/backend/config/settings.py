@@ -130,10 +130,17 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = env.bool("SESSION_EXPIRE_AT_BROWSER_CLOSE", de
 SESSION_SAVE_EVERY_REQUEST = env.bool("SESSION_SAVE_EVERY_REQUEST", default=True)
 CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = "Lax"
-CSRF_TRUSTED_ORIGINS = env.list(
-    "CSRF_TRUSTED_ORIGINS",
-    default=["http://127.0.0.1:5173", "http://localhost:5173"],
-)
+# Vite falls back to 5174 when 5173 is already occupied. Always include both
+# dev ports locally, even when CSRF_TRUSTED_ORIGINS overrides the default list.
+LOCAL_DEV_ORIGINS = [
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+    "http://127.0.0.1:5174",
+    "http://localhost:5174",
+]
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(
+    env.list("CSRF_TRUSTED_ORIGINS", default=[]) + LOCAL_DEV_ORIGINS
+))
 
 # Brute-force protection: lock an IP/username pair after repeated failures.
 LOGIN_FAIL_MAX = env.int("LOGIN_FAIL_MAX", default=5)
@@ -252,10 +259,7 @@ CONTENT_RESOURCE_MAX_UPLOAD_BYTES = env.int(
     "CONTENT_RESOURCE_MAX_UPLOAD_BYTES", default=5 * 1024 * 1024,
 )
 
-CORS_ALLOWED_ORIGINS = [
-    "http://127.0.0.1:5173",
-    "http://localhost:5173",
-]
+CORS_ALLOWED_ORIGINS = LOCAL_DEV_ORIGINS
 CORS_ALLOW_CREDENTIALS = True
 
 # Django 6.1 uses MAILERS. Defining the old EMAIL_* settings triggers a

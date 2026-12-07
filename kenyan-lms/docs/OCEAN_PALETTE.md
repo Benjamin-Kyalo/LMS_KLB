@@ -3,10 +3,11 @@
 Approved by the user on 24 November 2026. Source image:
 `C:\Users\Admin IT\Downloads\Ocean Blue Serenity.png`.
 
-**Current status (25 November 2026):** Plum Harvest is now the active palette
-and the fresh-install default, and status messages use fixed red/green/amber/blue
-colours. The blue-only semantic decision recorded below is the historical
-decision for this palette, not the present UI state.
+**Current status (27 November 2026):** KLB Navy and Gold is now the active
+palette and the fresh-install default; Plum Harvest is historical. Status
+messages use fixed red/green/amber/blue colours. The blue-only semantic decision
+recorded below is the historical decision for this palette, not the present UI
+state.
 
 ## Exact extracted values
 

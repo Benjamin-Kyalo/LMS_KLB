@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSiteContent } from "../context/SiteContentContext";
+import { useAppCopy } from "../utilities/appCopy";
+import AccessDeniedNotice from "../components/AccessDeniedNotice";
 import {
   CAPABILITIES, canUseAdmin, canWriteContent, canWriteTeaching,
   hasCapability, isAdmin, isCustomRole, isSuperAdmin, isTeacher, roleLabel,
@@ -48,6 +50,7 @@ function NavItem({ to, label, end = false, onNavigate }) {
 export default function DashboardLayout() {
   const { user, signOut } = useAuth();
   const { content: siteContent } = useSiteContent();
+  const copy = useAppCopy();
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -72,6 +75,7 @@ export default function DashboardLayout() {
   const teaching = canWriteTeaching(user);
   const content = canWriteContent(user);
   const staff = isAdmin(user) || isTeacher(user);
+  const schoolStaff = staff && !superAdmin;
   // Built-in admins pass every capability check. Custom roles need the named
   // capability plus admin.access, which is already checked by customAdmin.
   const allows = (capability) => customAdmin && hasCapability(user, capability);
@@ -81,7 +85,7 @@ export default function DashboardLayout() {
       id: "overview",
       label: "Overview",
       items: [
-        { to: "/admin", label: "Dashboard", end: true },
+        { to: "/admin", label: copy("menus.klbAdmin.1", "Dashboard"), end: true },
         { to: "/admin/notifications", label: "Notifications" },
       ],
     },
@@ -89,13 +93,13 @@ export default function DashboardLayout() {
       id: "people",
       label: "People & access",
       items: [
-        { to: "/admin/users", label: "Users", show: admin || allows(CAPABILITIES.USERS_MANAGE) },
-        { to: "/admin/roles", label: "Roles", show: admin || allows(CAPABILITIES.ROLES_MANAGE) },
+        { to: "/admin/users", label: copy("menus.klbAdmin.4", "Users"), show: admin || allows(CAPABILITIES.USERS_MANAGE) },
+        { to: "/admin/roles", label: copy("menus.klbAdmin.5", "Roles"), show: admin || allows(CAPABILITIES.ROLES_MANAGE) },
         { to: "/admin/invitations", label: "Admin invitations", show: admin || allows(CAPABILITIES.USERS_MANAGE) },
         { to: "/admin/teacher-approvals", label: "Teacher approvals", show: admin || allows(CAPABILITIES.TEACHERS_MANAGE) },
         { to: "/admin/guardian-links", label: "Guardian links", show: admin || allows(CAPABILITIES.GUARDIANS_MANAGE) },
-        { to: "/admin/learners", label: "Learners", show: admin || isTeacher(user) || allows(CAPABILITIES.LEARNERS_MANAGE) },
-        { to: "/admin/teachers", label: "Teachers", show: admin || allows(CAPABILITIES.TEACHERS_MANAGE) },
+        { to: "/admin/learners", label: copy("menus.schoolAdmin.6", "Learners"), show: admin || isTeacher(user) || allows(CAPABILITIES.LEARNERS_MANAGE) },
+        { to: "/admin/teachers", label: copy("menus.schoolAdmin.7", "Teachers"), show: admin || allows(CAPABILITIES.TEACHERS_MANAGE) },
         { to: "/admin/guardians", label: "Guardians", show: admin || allows(CAPABILITIES.GUARDIANS_MANAGE) },
       ],
     },
@@ -106,17 +110,17 @@ export default function DashboardLayout() {
         { to: "/admin/courses", label: "Courses", show: staff || allows(CAPABILITIES.COURSES_MANAGE) },
         { to: "/admin/modules", label: "Modules", show: staff || allows(CAPABILITIES.COURSES_MANAGE) },
         { to: "/admin/lessons", label: "Lessons", show: staff || allows(CAPABILITIES.COURSES_MANAGE) },
-        { to: "/admin/assignments", label: "Assignments", show: staff || allows(CAPABILITIES.ASSESSMENTS_MANAGE) },
+        { to: "/admin/assignments", label: copy("menus.teacher.5", "Assignments"), show: staff || allows(CAPABILITIES.ASSESSMENTS_MANAGE) },
         { to: "/admin/rubrics", label: "Rubrics & feedback", show: teaching || allows(CAPABILITIES.ASSESSMENTS_MANAGE) },
         { to: "/admin/submissions", label: "Submissions", show: staff || allows(CAPABILITIES.ASSESSMENTS_MANAGE) },
         { to: "/admin/quizzes", label: "Quizzes", show: staff || allows(CAPABILITIES.ASSESSMENTS_MANAGE) },
-        { to: "/admin/questions", label: "Question bank", show: staff || allows(CAPABILITIES.ASSESSMENTS_MANAGE) },
+        { to: "/admin/questions", label: copy("menus.teacher.7", "Question bank"), show: staff || allows(CAPABILITIES.ASSESSMENTS_MANAGE) },
         { to: "/admin/exams", label: "Exams", show: staff || allows(CAPABILITIES.ASSESSMENTS_MANAGE) },
         { to: "/admin/results", label: "Exam results", show: staff || allows(CAPABILITIES.ASSESSMENTS_MANAGE) },
         { to: "/admin/timetable", label: "Timetable", show: staff || allows(CAPABILITIES.ACADEMICS_MANAGE) },
-        { to: "/admin/attendance", label: "Attendance", show: staff || allows(CAPABILITIES.ATTENDANCE_MANAGE) },
+        { to: "/admin/attendance", label: copy("menus.schoolAdmin.14", "Attendance"), show: staff || allows(CAPABILITIES.ATTENDANCE_MANAGE) },
         { to: "/admin/curriculum", label: "Curriculum", show: teaching },
-        { to: "/admin/tutor", label: "Curriculum tutor", show: staff || allows(CAPABILITIES.TUTOR_USE) },
+        { to: "/admin/tutor", label: "Curriculum tutor", show: schoolStaff || allows(CAPABILITIES.TUTOR_USE) },
       ],
     },
     {
@@ -132,9 +136,9 @@ export default function DashboardLayout() {
         { to: "/admin/events", label: "School events", show: staff || allows(CAPABILITIES.ACADEMICS_MANAGE) },
         { to: "/admin/kemis", label: "KEMIS exports", show: staff || allows(CAPABILITIES.REPORTS_VIEW) },
         { to: "/admin/approval", label: "Approval review", show: staff || allows(CAPABILITIES.CONTENT_MANAGE) },
-        { to: "/admin/communications", label: "Messages", show: staff || allows(CAPABILITIES.COMMUNICATIONS_MANAGE) },
-        { to: "/admin/reports", label: "Reports", show: staff || allows(CAPABILITIES.REPORTS_VIEW) },
-        { to: "/admin/analytics", label: "Analytics", show: staff || allows(CAPABILITIES.REPORTS_VIEW) },
+        { to: "/admin/communications", label: copy("menus.parent.6", "Messages"), show: staff || allows(CAPABILITIES.COMMUNICATIONS_MANAGE) },
+        { to: "/admin/reports", label: copy("menus.klbAdmin.20", "Reports"), show: staff || allows(CAPABILITIES.REPORTS_VIEW) },
+        { to: "/admin/analytics", label: "Analytics", show: schoolStaff || allows(CAPABILITIES.REPORTS_VIEW) },
       ],
     },
     {
@@ -145,7 +149,7 @@ export default function DashboardLayout() {
         { to: "/admin/early-warning", label: "Early warning", show: staff || allows(CAPABILITIES.REPORTS_VIEW) },
         { to: "/admin/fees/ledger", label: "Fee ledger & receipts", show: staff || allows(CAPABILITIES.FEES_MANAGE) },
         { to: "/admin/data-quality", label: "Data quality", show: admin || allows(CAPABILITIES.ADMIN_ACCESS) },
-        { to: "/admin/audit", label: "Audit history", show: admin || allows(CAPABILITIES.ADMIN_ACCESS) },
+        { to: "/admin/audit", label: copy("menus.klbAdmin.22", "Audit history"), show: admin || allows(CAPABILITIES.ADMIN_ACCESS) },
       ],
     },
     {
@@ -154,14 +158,14 @@ export default function DashboardLayout() {
       items: [
         { to: "/admin/textbooks", label: "Textbooks", show: staff || allows(CAPABILITIES.CONTENT_MANAGE) },
         { to: "/admin/chapters", label: "Chapters", show: content },
-        { to: "/admin/resources", label: "Resources", show: content },
+        { to: "/admin/resources", label: copy("menus.schoolAdmin.18", "Resources"), show: content },
         { to: "/admin/resource-collections", label: "Collections", show: content },
         { to: "/admin/embed-providers", label: "Embed providers", show: content },
-        { to: "/admin/school", label: "School profile", show: admin || allows(CAPABILITIES.ACADEMICS_MANAGE) },
+        { to: "/admin/school", label: copy("menus.schoolAdmin.2", "School profile"), show: admin || allows(CAPABILITIES.ACADEMICS_MANAGE) },
         { to: "/admin/institutions", label: "Institutions", show: superAdmin },
         { to: "/admin/appearance", label: "Appearance", show: admin || allows(CAPABILITIES.APPEARANCE_MANAGE) },
         { to: "/admin/offline", label: "Low-bandwidth status", show: staff || customAdmin },
-        { to: "/admin/profile", label: "Profile" },
+        { to: "/admin/profile", label: copy("menus.teacher.12", "Profile") },
         { to: "/onboarding", label: "First-time setup", show: staff },
       ],
     },
@@ -334,6 +338,7 @@ export default function DashboardLayout() {
         </header>
 
         <main className="app-main">
+          <AccessDeniedNotice />
           <Outlet />
         </main>
       </div>

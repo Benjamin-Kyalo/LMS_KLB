@@ -101,6 +101,8 @@ export const CAPABILITY_GROUPS = [
 export const SUPER_ADMIN_ROLES = new Set(["SUPER_ADMIN"]);
 export const ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"]);
 export const STAFF_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "TEACHER"]);
+// Institution-scoped pages need a school. Platform admins have no institution.
+export const SCHOOL_STAFF_ROLES = new Set(["ADMIN", "TEACHER", "CUSTOM"]);
 export const PORTAL_ROLES = new Set(["LEARNER", "GUARDIAN"]);
 export const PUBLIC_REGISTRATION_ROLES = new Set(["LEARNER", "GUARDIAN", "TEACHER"]);
 // Administrator invitations fix a built-in admin role; custom roles are assigned
@@ -116,6 +118,7 @@ export const ROLE_GROUPS = {
   // Institutional administration: super admins and admins.
   ADMIN: [...ADMIN_ROLES],
   STAFF: [...STAFF_ROLES],
+  SCHOOL_STAFF: [...SCHOOL_STAFF_ROLES],
   PORTAL: [...PORTAL_ROLES],
   CONTENT: [...ADMIN_ROLES],
 };

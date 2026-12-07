@@ -1,7 +1,7 @@
 # Handover report
 
 **Date:** 24 November 2026
-**Project:** KLB Elimu (proposed digital learning ecosystem)
+**Project:** KLB Elimu (digital learning ecosystem in active development)
 **Repository:** `https://github.com/Benjamin-Kyalo/LMS_KLB.git` (branch `main`)
 **Working folder:** `C:\Users\Admin IT\Downloads\LMS\LMS\kenyan-lms`
 
@@ -36,19 +36,16 @@ service worker, PWA manifest, workbox precache, Capacitor configuration and the
   separate `PRODUCTION_SECRET_KEY`, SMTP host, allowed hosts and CORS origins.
   Local `.env` remains Git-ignored and owner-managed; `backups/` is Git-ignored because dumps
   contain hashes/PII. No secret is in source control. See `SECURITY_AUDIT.md`.
-- The homepage, sign-in and registration headings use an accessible canvas
-  particle headline (`frontend/src/components/ParticleHeadline.jsx`) with
-  palette-aware gradient colour, a soft halo, a left-to-right settle and a
-  legible base `<h1>` beneath the particles. Hover repulsion is a gentle
-  shimmer and reconstructs quickly, so headings stay clearly visible before
-  and after pointer interaction. Reduced-motion support, responsive resize and
-  cleanup are preserved.
-- Buttons use a small local React/CSS interaction layer: `RollingLabel` keeps a
-  real accessible label with a decorative duplicate for hover/focus motion;
-  `AnimatedSubmitButton` adds press feedback to authentication submits; and
-  `HoldToConfirmButton` gives destructive actions a hold fill with an Enter/Space
-  fallback. Busy states use visible rotating labels and `aria-busy`. Focus
-  rings, reduced-motion behaviour, dialog semantics, accessible names and the
+- The homepage, sign-in and registration headings are ordinary, always-visible
+  `<h1>` elements. The earlier `ParticleHeadline` canvas remains as unused
+  historical code; the blueprint direction removes gradients, halos, shimmer,
+  reading-progress animation and unnecessary motion from public chrome.
+- Buttons use a small local React/CSS layer: `RollingLabel` is a static wrapper
+  with one always-present accessible label; `AnimatedSubmitButton` keeps its
+  call-site API without press animation; and `HoldToConfirmButton` still gives
+  destructive actions a hold fill with an Enter/Space fallback. Busy states use
+  visible labels and `aria-busy`. Focus rings, reduced-motion behaviour, dialog
+  semantics, accessible names and the
   fixed semantic status colours (red error, green success, amber warning, blue
   info) are preserved. The motion is custom CSS/React inspired by
   `motion.dev/ui/buttons`, with no new dependency and no generic AI-looking
@@ -87,20 +84,20 @@ PostgreSQL `lms`.
 | Django backend + 20 apps | `backend/` | Complete |
 | PostgreSQL schema + migrations | `backend/apps/*/migrations/` | Applied to `lms` |
 | React 19 + Vite 8 frontend | `frontend/` | Complete, web-only |
-| Public homepage and role-based auth | `frontend/src/pages/Home.jsx`, `Login.jsx`, `Register.jsx`, `AdminSignup.jsx`, `frontend/src/components/ParticleHeadline.jsx`, `frontend/public/images/`, `docs/ASSET_CREDITS.md` | Complete; photographed hero/workspaces, original insights section, accessible canvas headline, interactive role access preview, sparse links, admin portal not advertised publicly |
-| Editable public content | `backend/apps/theming/site_content.py`, `frontend/src/config/publicSite.js`, `frontend/src/config/publicContentPack.json`, `frontend/src/context/SiteContentContext.jsx`, `frontend/src/pages/AppearanceManager.jsx`, `frontend/src/pages/SiteContentManager.jsx`, `frontend/src/styles/sectionStyles.js`, `docs/PUBLIC_SITE_CONTENT.md` | `SUPER_ADMIN` and `ADMIN` edit palette, shared photos, wording and safe section styles from one `/admin/appearance` page; a custom role needs `admin.access` plus `appearance.manage`. Legacy aliases open the matching tab. The KLB Elimu pack supplies managed homepage sections, public pages and messages; backend defaults mirror the frontend JSON with a parity test. Live API read; no offline cache by default (see `OFFLINE_MODE_REVERSAL.md`) |
+| Public homepage and role-based auth | `frontend/src/pages/Home.jsx`, `Login.jsx`, `Register.jsx`, `AdminSignup.jsx`, `frontend/public/images/`, `docs/ASSET_CREDITS.md` | Complete; illustrative locally hosted hero/workspace photography with recorded Pexels sources, original insights section, plain accessible headings, interactive role access preview, sparse links, admin portal not advertised publicly |
+| Editable public content | `backend/apps/theming/site_content.py`, `frontend/src/config/publicSite.js`, `frontend/src/config/publicContentPack.json`, `frontend/src/context/SiteContentContext.jsx`, `frontend/src/pages/AppearanceManager.jsx`, `frontend/src/pages/SiteContentManager.jsx`, `frontend/src/styles/sectionStyles.js`, `docs/PUBLIC_SITE_CONTENT.md` | `SUPER_ADMIN` and `ADMIN` edit palette, shared photos, wording and safe section styles from one `/admin/appearance` page; a custom role needs `admin.access` plus `appearance.manage`. Legacy aliases open the matching tab. The KLB Elimu pack supplies managed homepage sections, public pages, messages, signed-in application wording (`appPages`) and the `/pricing` page with its exact warning; backend defaults mirror the frontend JSON with a parity test. Managed interface labels cover public chrome and library controls. Live API read; no offline cache by default (see `OFFLINE_MODE_REVERSAL.md`) |
 | Public enquiry flow | `backend/apps/core/`, `frontend/src/pages/PublicPage.jsx`, `docs/API_DOCUMENTATION.md` | `/contact` posts anonymously to `POST /api/core/public-enquiries/`; a real `ENQ` reference is returned, and only `SUPER_ADMIN` reviews the queue through `/api/core/enquiries/` |
 | Public library books and resources | `backend/apps/content/views.py`, `backend/apps/content/serializers.py`, `backend/apps/content/migrations/0003_public_library_thumbnails.py`, `frontend/src/components/PublicBookShelf.jsx`, `frontend/src/components/ResourceCard.jsx`, `frontend/src/pages/Library.jsx` | Published, non-expired book metadata with local covers appears beside filtered resources with local thumbnails; licence-gated access stays in the portal |
 | *(Removed)* PWA manifest + generated service worker | formerly `frontend/public/`, `frontend/dist/sw.js` | Removed; historical only |
 | *(Removed)* Offline mutation queue | formerly `frontend/src/services/offlineQueue.js` | Removed; failed writes show an error and remain unsaved |
-| Demo data command | `backend/apps/core/management/commands/seed_demo.py` | Complete |
+| Demo data command | `backend/apps/core/management/commands/seed_demo.py`, `backend/apps/core/tests/test_seed_demo.py` | Complete; clearly labelled demonstration school, exact blueprint fractions unit/assignment/quiz/resource/teacher material, no invented KLB ISBN, title or publisher; seeded accounts have onboarding flags, an approved teacher record and a verified guardian link, and no verification password is stored |
 | Backup / restore / environment scripts | `scripts/` | Complete; dumps under `backups/` are Git-ignored |
 | Central reference-number generator | `backend/apps/core/codes.py` | Complete, tested |
 | Production settings | `backend/config/settings_prod.py` | Fail-closed; requires `PRODUCTION_SECRET_KEY`, SMTP host, allowed hosts and CORS origins. Not a deployment sign-off |
-| Two UI sides | `frontend/src/App.jsx`, `RoleHome.jsx`, `DashboardLayout.jsx`, `PortalLayout.jsx` | Implemented and browser-verified for staff, learner and guardian routes |
+| Five role environments | `frontend/src/App.jsx`, `RoleHome.jsx`, `DashboardLayout.jsx`, `PortalLayout.jsx`, `frontend/src/utilities/appCopy.js` | Distinct KLB Administration, School Administration, Teacher Portal, Learner Portal and Parent Portal navigation, dashboards and managed wording; each environment was opened in the live browser with its demonstration account |
 | School self-service profile | `backend/apps/institutions/migrations/0002_institution_logo_institution_motto_and_more.py`, `frontend/src/pages/SchoolProfile.jsx` | Migration applied after backup; API and focused tests passed |
 | Documentation set | `docs/` | Written/updated; `SECURITY_AUDIT.md` documents hardening |
-| Automated tests | `backend/apps/*/tests/`, `frontend/src/**/*.test.js` | Frontend **101 across 32 files**; focused backend security/auth/core/tutor/KEMIS suite **71 passing**; full backend suite **221 passed** |
+| Automated tests | `backend/apps/*/tests/`, `frontend/src/**/*.test.js` | Frontend **221 across 60 files**; focused backend security/auth/core/tutor/KEMIS suite **71 passing**; full backend suite **319 tests OK** |
 | Invitation-only admin signup | `backend/apps/accounts/`, `frontend/src/pages/AdminSignup.jsx` | Single-use expiring server-side token; no public admin registration |
 | Backend-enforced RBAC and scoped reads | `backend/apps/core/permissions.py`, `backend/apps/core/viewsets.py`, `frontend/src/components/ManagedResourcePage.jsx` | Write mixins, scoped reads and matching UI action flags; role/capability checks and self-escalation tests pass; `admin.access` gates admin-portal entry for custom roles |
 | Labelled sample data | `backend/apps/core/management/commands/seed_sample_data.py`, `docs/SAMPLE_DATA.md` | Add-only, idempotent, every category ≥10, no passwords printed or stored |
@@ -164,11 +161,10 @@ removal.
 - Ocean Blue Serenity was the original default active palette; that is historical.
   Colours are data, not component literals. `apps.theming` stores the catalogue
   and active selection; `ThemeProvider` injects `--ramp-*` variables at runtime.
-  **Current status (25 November 2026):** eight built-in palettes are seeded —
-  Ocean Blue Serenity, Sage Green, Blue Coral Daylight, Forest Green, Citrus
-  Bloom, Heritage Spice, Bright Horizon and Plum Harvest. Plum Harvest
-  (`plum-harvest`, from `color 7.png`) is the active palette and the fresh-install
-  default after the local `theming.0004_seed_and_activate_plum_harvest` migration.
+  **Current status (27 November 2026):** nine built-in palettes are seeded —
+  the earlier eight plus KLB Navy and Gold (`klb-navy-gold`). KLB Navy and Gold
+  is the active palette and fresh-install default after the local
+  `theming.0011_navy_gold_and_managed_ui` migration.
   `SUPER_ADMIN` and `ADMIN` can manage palettes; a custom role needs
   `appearance.manage`; learners, guardians and teachers cannot. See
   `docs/DESIGN_SYSTEM.md`; `docs/OCEAN_PALETTE.md` records the earlier approval.
@@ -190,25 +186,84 @@ removal.
 - Admin list pages now share search, row-size, refresh and pagination controls
   through `useTableControls.js` and `TableTools.jsx`. Role filters remain on the
   user page; all controls are client-side over institution-scoped API results.
+- The shared dashboard's guided-path panel was removed from every role view,
+  including its "Needs your attention", "Items Requiring Attention" and "To Do"
+  headings and numbered action links. The matching managed copy was removed from
+  `appPages.dashboards` and from saved site content through
+  `theming.0014_remove_dashboard_roadmap_copy`; unrelated dashboard statistics,
+  charts and analytics links remain.
+- The public homepage's "On this page" quick-link ribbon was removed from the
+  component, its CSS, the managed defaults, the appearance allowlist and saved
+  site content through `theming.0015_remove_homepage_quick_links`. The hero,
+  announcement, sections and their in-page headings remain.
+- Administration → Appearance now has a **Platform brand** group for the KLB
+  Elimu name, tagline, logo description and public contact details. The Photos
+  tab has a `platform-logo` slot that uploads a JPG, PNG or WebP raster logo to
+  `header.brand.logoSrc`; a compact 64×64 px minimum applies only to that slot,
+  while photograph slots keep 640×360 px. The public header renders the managed
+  logo with a safe path check and falls back to the editable text mark. Existing
+  saved documents receive the two empty fields through the normal public read
+  merge, so no new migration was required.
 
 ## 3. Verification actually performed
 
-### Current KLB Elimu content-pack round — 27 November 2026
+### Current KLB Elimu content and five-environment revamp — 27 November 2026
 
 | Check | Result |
 |---|---|
-| Full backend suite | `python manage.py test` — **291 tests OK** |
-| Full frontend suite | `npm test -- --run` — **53 files / 186 tests passed** |
+| Full backend suite | `python manage.py test` with an isolated `DB_NAME` — **319 tests OK** in 796.225 s |
+| Full frontend suite | `npm test -- --testTimeout=20000 --maxWorkers=1` — **60 files / 221 tests passed** in 319.77 s |
 | Production build and audit | `npm run build` passed with no PWA/service-worker output; `npm audit --audit-level=moderate` found **0 vulnerabilities** |
-| Django and migration checks | `python manage.py check` clean; `makemigrations --check --dry-run` reported `No changes detected`; `showmigrations theming` shows `0009_apply_klb_elimu_content_pack` applied |
-| Public and role screens | All 12 public routes plus `/library` rendered in the live browser; admin, teacher, learner and guardian screens rendered without JavaScript console errors after duplicate chart/resource keys were fixed |
-| Accessibility | Lighthouse accessibility, best practices and SEO scored **1 / 1 / 1** with no failures on `/` and `/library`; reduced-motion CSS, focus rings and ARIA naming were retained; the public nav switches to the labelled menu button before tablet-width overflow |
+| Django and migration checks | `python manage.py check` clean; `makemigrations --check --dry-run` reported `No changes detected`; `showmigrations theming` shows `0009` through `0015_remove_homepage_quick_links` applied, with round-trip tests for each content migration |
+| Public and role screens | All public routes including `/pricing`, `/about` and `/library` rendered in the live browser; KLB administrator, school administrator, teacher, learner and guardian environments each opened with their demonstration account; no `SAMPLE DATA` was visible and no JavaScript errors were observed |
+| Accessibility | Lighthouse accessibility, best practices and SEO scored **1 / 1 / 1** with no failures on `/`, `/pricing`, `/library` and `/about`; reduced-motion CSS, focus rings and ARIA naming were retained; the public nav switches to the labelled menu button before tablet-width overflow |
 | API smoke | Health 200, site content 200, public enquiry 201 with a real reference, four temporary role logins 200 with correct roles, review list 200 and status PATCH 200 with a CSRF header |
-| Clean-up and ownership | Temporary verification users and smoke enquiries were deleted; the throwaway smoke script was removed; **no commit or push was made** |
+| Guided-path panel removal | Dashboard component tests **3 passed**; live browser sign-in to KLB Administration confirmed that "Guided path", "Needs your attention", "Items Requiring Attention", "To Do" and their numbered action links no longer render, while KPI cards, charts and the analytics link remain |
+| Homepage quick-link ribbon removal | Homepage component tests **8 passed**; live browser check of `/` confirmed no "On this page" navigation and no numbered section links, while the hero, announcement and all content sections remain |
+| Platform logo and brand details | Focused frontend tests **23 passed** across AppearanceManager, SiteContentManager and Home; theming tests **37 passed**; a 128×128 PNG uploaded through `platform-logo`, the same file was still rejected for `hero`, unsafe logo paths were rejected, and the live browser showed the text-mark fallback with no quick-link ribbon |
+| Five-account workflow | `apps.core.tests.test_complete_workflow` — **3 tests OK** in 89.560 s, covering the real API path across all five roles, including submission, rubric grading, progress, guardian linkage and role isolation |
+| Demonstration records | `apps.core.tests.test_seed_demo` — **5 tests OK**; exact fractions wording, labelled records, no invented KLB publication and immediate onboarding state for all five demonstration accounts |
+| Clean-up and ownership | Temporary verification users and smoke enquiries were deleted; the throwaway smoke script was removed; the temporary local passwords used for the five demonstration accounts were unset after browser verification; **no commit or push was made** |
 
 Anonymous 401 responses from the `/api/auth/me/` session probe are expected
-network responses, not JavaScript errors. The numbered rounds below are
-historical and remain for traceability.
+network responses, not JavaScript errors.
+
+### Final evidence split — 27 November 2026
+
+**Works locally:** exact blueprint public and signed-in wording is served from
+one managed site-content document and mirrored in the frontend default pack; all
+public routes including `/pricing` and `/about` render; KLB Navy and Gold is the
+active palette with reduced-motion, plain visible headings and no new animation
+dependency; the five role environments have distinct navigation, dashboards and
+permissions; the demonstration school, fractions unit, assignment, quiz,
+resource and teacher material are database-backed, clearly labelled and contain
+no invented KLB publication record; the five-account workflow test exercises
+real API calls through submission, grading, progress and guardian linkage; the
+public enquiry API, safe-link/style validation, field-level audit diffs, sliding
+sessions, guardian link workflow, rubrics, mastery badges, low-bandwidth mode,
+read-only OneRoster-shaped feeds and governed tutor policy remain in place; the
+dashboard guided-path panel and the homepage "On this page" ribbon are absent
+from the rendered UI and saved content.
+
+**Incomplete or deliberately scoped:** there is no KLB super-admin creation API
+(the workflow test uses `create_superuser`), no dedicated school-approval
+endpoint (institution activation is the flag), no lesson-level publish action
+(published course status represents it), and API-created staff accounts start
+with unusable passwords. Lessons have no general draft/publish workflow beyond
+the existing approval and status machinery. Recurring OneRoster sync and AI
+moderation need an approved scheduler or external cron. Broader offline writes
+need an explicit `ConflictAwareMixin` extension; only the documented allowlisted
+theming paths are covered. Brand identity and Terms/Acceptable Use still need
+KLB and legal approval.
+
+**Not tested here:** production deployment, TLS/proxy headers, shared cache,
+least-privilege DB role, SMTP reset email, `/media/` serving, CSP host override
+for external OneRoster/AI hosts, `/sw.js` kill-switch deployment, collectstatic
+and SPA route serving, restore rehearsal, load testing, third-party security
+review, physical-device offline replay, live SIS exchange, external AI call and
+manual assistive-technology review.
+
+The numbered rounds below are historical and remain for traceability.
 
 ### Earlier web-only/security round — 24 November 2026
 
@@ -222,10 +277,10 @@ historical and remain for traceability.
 | Django checks | No issues; `makemigrations --check --dry-run` reported `No changes detected` |
 | Production `check --deploy` | Passed with placeholder production values; final values still to be checked |
 | Git history / secrets | No credentials in source control; local `.env` secrets rotated; `backups/` ignored |
-| Browser checks | Static desktop/390 px homepage, live `/login` auth animation, session login to `/portal`, and 390 px `/register` animation passed; no `klb_token`/`klb_user` in `localStorage`; forced reduced-motion browser checks passed at desktop and 390 px |
+| Browser checks | Static desktop/390 px homepage, live `/login` session login to `/portal`, and 390 px `/register` passed; no `klb_token`/`klb_user` in `localStorage`; public chrome has no decorative motion |
 
-Assistive-technology review is still required; the reduced-motion path is
-covered by the focused `ParticleHeadline` test and forced-media browser checks.
+Assistive-technology review is still required. The static-heading path is
+covered by focused component tests and forced-media browser checks.
 **Not production-ready**: see section 6 and `SECURITY_AUDIT.md`.
 
 ### Historical verification round — 24 November 2026 (theme manager)

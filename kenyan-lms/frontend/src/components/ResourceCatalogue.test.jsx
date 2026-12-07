@@ -12,6 +12,7 @@ const hookMocks = vi.hoisted(() => ({
   setQuery: vi.fn(),
   setSort: vi.fn(),
   reload: vi.fn(),
+  query: "",
 }));
 
 vi.mock("../services/api", () => ({
@@ -38,7 +39,7 @@ vi.mock("../hooks/useApi", () => ({
     error: null,
     page: 1,
     setPage: vi.fn(),
-    query: "",
+    query: hookMocks.query,
     setQuery: hookMocks.setQuery,
     sort: "title",
     setSort: hookMocks.setSort,
@@ -52,6 +53,7 @@ vi.mock("../hooks/useApi", () => ({
 describe("resource catalogue presentation", () => {
   afterEach(() => {
     cleanup();
+    hookMocks.query = "";
     vi.clearAllMocks();
   });
 
@@ -80,6 +82,43 @@ describe("resource catalogue presentation", () => {
     expect(screen.getByLabelText("Class")).toBeTruthy();
   });
 
+  it("uses managed public resource search wording when supplied", () => {
+    render(
+      <ResourceFilters
+        ui={{
+          resourceSearchPlaceholder: "Search resources by title, subject or grade...",
+          searchLabel: "Search resource library",
+          level: "Education level",
+          all: "Any",
+        }}
+        facets={{ levels: [{ id: 1, name: "Grade 4" }] }}
+        filters={{}}
+        onFilter={vi.fn()}
+        onQuery={vi.fn()}
+      />
+    );
+
+    expect(screen.getByLabelText("Search resource library")).toBeTruthy();
+    expect(screen.getByPlaceholderText(
+      "Search resources by title, subject or grade...",
+    )).toBeTruthy();
+    expect(screen.getByLabelText("Education level")).toBeTruthy();
+    expect(screen.getAllByText("Any").length).toBeGreaterThan(0);
+  });
+
+  it("uses managed public empty-state wording when supplied", () => {
+    render(
+      <ResourceCatalogue
+        endpoint="/content/public/resources/"
+        title="Find learning resources"
+        ui={{ noResources: "Nothing here yet", noResourcesHint: "Check back soon." }}
+      />
+    );
+
+    expect(screen.getByRole("heading", { name: "Nothing here yet" })).toBeTruthy();
+    expect(screen.getByText("Check back soon.")).toBeTruthy();
+  });
+
   it("sends friendly level and area filters using API field names", () => {
     render(<ResourceCatalogue endpoint="/content/public/resources/" title="Resources" />);
 
@@ -94,6 +133,17 @@ describe("resource catalogue presentation", () => {
 
     fireEvent.change(screen.getByLabelText("Learning area"), { target: { value: "5" } });
     expect(hookMocks.setFilter).toHaveBeenCalledWith("learning_area", "5");
+  });
+
+  it("uses managed signed-in search wording for the portal library", () => {
+    hookMocks.query = "fractions";
+    render(<ResourceCatalogue endpoint="/content/portal/resources/" title="Learning resources" />);
+
+    expect(screen.getByRole("heading", { name: "Resources for your search" })).toBeTruthy();
+    expect(screen.getByText(
+      "Here are the materials that match your search. Refine the results by subject, grade or resource type to narrow things down.",
+    )).toBeTruthy();
+    expect(screen.getByPlaceholderText("Search resources by title, subject or grade...")).toBeTruthy();
   });
 
   it("shows a card summary and delegates selection", () => {
@@ -129,6 +179,17 @@ describe("resource catalogue presentation", () => {
     expect(iframe.getAttribute("sandbox")).toContain("allow-scripts");
     expect(iframe.getAttribute("referrerpolicy")).toBe("no-referrer");
     expect(document.querySelector("script")).toBeNull();
+  });
+
+  it("labels resource descriptions with managed details wording", () => {
+    render(
+      <ResourceDetail
+        resource={{ id: 2, title: "Fraction guide", description: "Publisher-approved copy." }}
+        onClose={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole("heading", { name: "About this resource" })).toBeTruthy();
   });
 
   it("downloads local files through the authenticated download endpoint", async () => {

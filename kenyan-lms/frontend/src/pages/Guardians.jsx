@@ -127,7 +127,7 @@ export default function Guardians() {
     <section>
       <div className="page-head">
         <div>
-          <div className="overline">Parents & guardians</div>
+          <div className="overline">Parents / guardians</div>
           <h1>Guardians</h1>
         </div>
         <div className="actions">

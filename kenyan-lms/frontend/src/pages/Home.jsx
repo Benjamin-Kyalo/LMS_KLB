@@ -1,12 +1,12 @@
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   BarChart3, BookOpen, Check, ClipboardList, GraduationCap, Library, Search,
   ShieldCheck, Users, Wifi,
 } from "lucide-react";
 import PublicHeader from "../components/PublicHeader";
+import AccessDeniedNotice from "../components/AccessDeniedNotice";
 import PublicFooter from "../components/PublicFooter";
-import ParticleHeadline from "../components/ParticleHeadline";
 import RollingLabel from "../components/RollingLabel";
 import { useSiteContent } from "../context/SiteContentContext";
 import { useSectionStyle } from "../styles/sectionStyles";
@@ -15,7 +15,6 @@ const ROLE_ICONS = {
   learners: GraduationCap,
   guardians: Users,
   teachers: BookOpen,
-  content: Library,
 };
 
 const WORKSPACE_ICONS = {
@@ -57,6 +56,8 @@ function safeHref(value) {
 function ManagedLink({ to, children, ...rest }) {
   const href = safeHref(to);
   const newTabHintId = useId();
+  const { content } = useSiteContent();
+  const opensNewTab = content.publicPages?.ui?.opensNewTab || "Opens in a new tab";
   if (/^https:\/\//i.test(href)) {
     return (
       <>
@@ -69,29 +70,11 @@ function ManagedLink({ to, children, ...rest }) {
         >
           {children}
         </a>
-        <span id={newTabHintId} className="sr-only">Opens in a new tab</span>
+        <span id={newTabHintId} className="sr-only">{opensNewTab}</span>
       </>
     );
   }
   return <Link to={href} {...rest}>{children}</Link>;
-}
-
-function useReadingProgress() {
-  const [progress, setProgress] = useState(0);
-  useEffect(() => {
-    const update = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-  return progress;
 }
 
 function WorkspaceCard({ item }) {
@@ -119,10 +102,9 @@ export default function Home() {
   const roles = content.roles?.cards || [];
   const [selectedRoleKey, setSelectedRoleKey] = useState(roles[0]?.key || "");
   const [announcementDismissed, setAnnouncementDismissed] = useState(false);
-  const progress = useReadingProgress();
+  const ui = content.publicPages?.ui || {};
   const selectedRole = roles.find((item) => item.key === selectedRoleKey) || roles[0];
   const announcement = content.announcement || {};
-  const quickLinks = content.quickLinks || {};
   const hero = content.hero || {};
   const introduction = content.introduction || {};
   const capabilities = content.capabilities || {};
@@ -143,7 +125,6 @@ export default function Home() {
   const faq = content.faq || {};
 
   const announcementStyle = useSectionStyle("announcement");
-  const quickStyle = useSectionStyle("quick-links");
   const heroStyle = useSectionStyle("hero");
   const introductionStyle = useSectionStyle("introduction");
   const capabilitiesStyle = useSectionStyle("capabilities");
@@ -168,16 +149,14 @@ export default function Home() {
   return (
     <div className="public-home">
       <a className="skip-link" href="#home-content">Skip to homepage content</a>
-      <div className="reading-progress" aria-hidden="true">
-        <span style={{ transform: `scaleX(${progress})` }} />
-      </div>
 
       <PublicHeader />
+      <AccessDeniedNotice />
 
       {announcement.text && !announcementDismissed && (
         <aside
           className="public-announcement section-styled"
-          aria-label="Site announcement"
+          aria-label={ui.siteAnnouncement || "Site announcement"}
           style={announcementStyle}
         >
           <div className="public-announcement-inner">
@@ -190,38 +169,21 @@ export default function Home() {
             <button
               type="button"
               className="public-announcement-close"
-              aria-label="Dismiss announcement"
+              aria-label={ui.dismissAnnouncement || "Dismiss announcement"}
               onClick={() => setAnnouncementDismissed(true)}
             >
-              <RollingLabel>Dismiss</RollingLabel>
+              <RollingLabel>{ui.dismiss || "Dismiss"}</RollingLabel>
             </button>
           </div>
         </aside>
       )}
-
-      <nav
-        className="public-quick-links section-styled"
-        aria-label={quickLinks.title || "On this page"}
-        style={quickStyle}
-      >
-        <span className="public-quick-links-label">{quickLinks.title}</span>
-        {(quickLinks.links || []).map((item, index) => (
-          <ManagedLink
-            key={`${item?.href}-${index}`}
-            to={item?.href}
-            className="public-quick-link"
-          >
-            {item?.label}
-          </ManagedLink>
-        ))}
-      </nav>
 
       <main id="home-content">
         <section className="public-hero view-enter section-styled" style={heroStyle}>
           <div className="public-hero-copy">
             <div className="overline">{hero.overline}</div>
             <span className="hero-eyebrow">{hero.eyebrow}</span>
-            <ParticleHeadline text={hero.title} />
+            <h1>{hero.title}</h1>
             <p>{hero.description}</p>
             {hero.supportingStatement && (
               <p className="hero-supporting-statement">{hero.supportingStatement}</p>
@@ -621,7 +583,7 @@ export default function Home() {
               <p>{roleCopy.description}</p>
             </div>
           </div>
-          <div className="role-selector" role="group" aria-label="Choose a role to preview">
+          <div className="role-selector" role="group" aria-label={ui.chooseRole || "Choose a role to preview"}>
             {roles.map((item) => {
               const selected = item.key === selectedRole?.key;
               return (

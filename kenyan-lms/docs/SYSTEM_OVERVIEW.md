@@ -149,10 +149,10 @@ partial: bounded local fees, approval, KEMIS, tutor and analytics modules
 exist, but no official integration or hosted AI provider is configured.
 Phase 9 is not complete.
 
-Frontend verification after hardening: **101 tests across 32 files**, a clean
-web-only build and `npm audit --audit-level=moderate` with **0 vulnerabilities**.
-The focused backend auth/account/core/tutor/KEMIS/security suite passes
-(**71 tests**) and the full backend suite passes (**221 tests**).
+Frontend verification after the KLB Elimu revamp: **221 tests across 60 files**,
+a clean web-only build and `npm audit --audit-level=moderate` with **0
+vulnerabilities**. The focused backend auth/account/core/tutor/KEMIS/security
+suite passes (**71 tests**) and the full backend suite passes (**319 tests OK**).
 **This project is not production-ready**: proxy headers, TLS, media serving
 permissions, least-privilege DB, a shared throttle cache, SMTP, final
 `manage.py check --deploy` values and assistive-technology checks still need

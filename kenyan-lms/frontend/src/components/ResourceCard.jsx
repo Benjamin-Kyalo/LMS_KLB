@@ -1,21 +1,39 @@
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
+import { useSiteContent } from "../context/SiteContentContext";
 import RollingLabel from "./RollingLabel";
 
 function first(...values) {
   return values.find((value) => value !== null && value !== undefined && value !== "") || "";
 }
 
-export default function ResourceCard({ resource, onSelect }) {
+function dotted(source, path, fallback = "") {
+  const found = String(path).split(".").reduce((value, key) => value?.[key], source);
+  return typeof found === "string" && found.trim() ? found : fallback;
+}
+
+export default function ResourceCard({ resource, onSelect, ui }) {
+  const { content } = useSiteContent();
+  const uiCopy = ui || content.publicPages?.library?.ui || {};
+  const text = (key, fallback) => dotted(uiCopy, key, fallback);
+  const format = first(
+    resource.resource_type,
+    dotted(content, "appPages.library.resourceCard.format", "Digital resource"),
+    "Resource",
+  );
   const level = first(resource.education_level_name, resource.level_name);
   const area = first(resource.learning_area_name, resource.collection_name);
-  const availability = resource.offline_available ? "Downloadable" : "Online";
+  const availability = resource.offline_available
+    ? text("downloadable", "Downloadable")
+    : text("online", "Online");
   const [busy, setBusy] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
   const thumbnail = resource.thumbnail_url && !thumbFailed ? resource.thumbnail_url : "";
   const resourceName = resource.title || "resource";
-  const viewLabel = `View resource: ${resourceName}`;
-  const busyLabel = `Preparing resource: ${resourceName}`;
+  const viewAction = text("viewResource", "View resource");
+  const preparingAction = text("preparing", "Preparing resource");
+  const viewLabel = `${viewAction}: ${resourceName}`;
+  const busyLabel = `${preparingAction}: ${resourceName}`;
 
   async function view() {
     setBusy(true);
@@ -39,13 +57,13 @@ export default function ResourceCard({ resource, onSelect }) {
         ) : (
           <div className="resource-card-media-fallback" aria-hidden="true">
             <BookOpen size={30} strokeWidth={1.5} />
-            <span>{resource.resource_type || "Resource"}</span>
+            <span>{format}</span>
           </div>
         )}
       </div>
       <div className="resource-card-body">
         <div className="resource-card-tags">
-          <span className="tag info">{resource.resource_type || "Resource"}</span>
+          <span className="tag info">{format}</span>
           <span className="tag">{availability}</span>
         </div>
         <h3>{resource.title}</h3>
@@ -63,7 +81,7 @@ export default function ResourceCard({ resource, onSelect }) {
           aria-busy={busy}
           disabled={busy}
         >
-          <RollingLabel>{busy ? "Preparing resource" : "View resource"}</RollingLabel>
+          <RollingLabel>{busy ? preparingAction : viewAction}</RollingLabel>
         </button>
       </div>
     </article>

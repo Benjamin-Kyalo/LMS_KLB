@@ -1,4 +1,10 @@
 import FormField from "./FormField";
+import { useSiteContent } from "../context/SiteContentContext";
+
+function dotted(source, path, fallback = "") {
+  const found = String(path).split(".").reduce((value, key) => value?.[key], source);
+  return typeof found === "string" && found.trim() ? found : fallback;
+}
 
 const TYPES = [
   ["PDF", "PDF"], ["VIDEO", "Video"], ["AUDIO", "Audio"],
@@ -22,7 +28,16 @@ function SelectFilter({ label, value, options, onChange, placeholder = "All" }) 
 // pagination and filtering; this component only collects query parameters.
 export default function ResourceFilters({
   facets = {}, filters = {}, onFilter, query = "", onQuery, sort = "title", onSort,
+  internal = false, ui,
 }) {
+  const { content } = useSiteContent();
+  const uiCopy = ui || content.publicPages?.library?.ui || {};
+  const text = (key, fallback) => dotted(uiCopy, key, fallback);
+  const all = text("all", "All");
+  const searchPlaceholder = text(
+    "resourceSearchPlaceholder",
+    dotted(content, "messages.searchPlaceholders.resources", "Title, description or keyword"),
+  );
   const levels = facets.levels || [];
   const selectedLevel = String(filters.level || "");
   const level = levels.find((item) => String(item.id) === selectedLevel);
@@ -34,63 +49,63 @@ export default function ResourceFilters({
   return (
     <form className="resource-filters panel panel-pad" onSubmit={(event) => event.preventDefault()}>
       <div className="resource-filter-grid">
-        <FormField label="Search resources" full>
+        <FormField label={text("searchLabel", "Search resources")} full>
           <input
             type="search"
             value={query}
-            placeholder="Title, description or keyword"
+            placeholder={searchPlaceholder}
             onChange={(event) => onQuery(event.target.value)}
           />
         </FormField>
         <SelectFilter
-          label="Level"
+          label={text("level", "Level")}
           value={filters.level}
-          placeholder="All levels"
+          placeholder={all}
           options={levels.map((item) => ({ value: String(item.id), label: item.name }))}
           onChange={(value) => onFilter("level", value)}
         />
         <SelectFilter
-          label="Learning area"
+          label={text("learningArea", "Learning area")}
           value={filters.area}
-          placeholder="All areas"
+          placeholder={all}
           options={areas.map((item) => ({ value: String(item.id), label: item.name }))}
           onChange={(value) => onFilter("area", value)}
         />
         <SelectFilter
-          label="Collection"
+          label={text("collection", "Collection")}
           value={filters.collection}
-          placeholder="All collections"
+          placeholder={all}
           options={collections.map((item) => ({ value: String(item.id), label: item.name }))}
           onChange={(value) => onFilter("collection", value)}
         />
         <SelectFilter
-          label="Type"
+          label={text("type", "Type")}
           value={filters.resource_type}
-          placeholder="All types"
+          placeholder={all}
           options={TYPES.map(([value, label]) => ({ value, label }))}
           onChange={(value) => onFilter("resource_type", value)}
         />
-        <FormField label="Keyword">
+        <FormField label={text("keyword", "Keyword")}>
           <input
             value={filters.keyword || ""}
-            placeholder="e.g. fractions"
+            placeholder={text("exampleKeyword", "e.g. fractions")}
             onChange={(event) => onFilter("keyword", event.target.value)}
           />
         </FormField>
         {subjects.length > 0 && (
           <SelectFilter
-            label="Subject"
+            label={text("subject", "Subject")}
             value={filters.subject}
-            placeholder="All subjects"
+            placeholder={all}
             options={subjects.map((item) => ({ value: String(item.id), label: item.name }))}
             onChange={(value) => onFilter("subject", value)}
           />
         )}
         {classes.length > 0 && (
           <SelectFilter
-            label="Class"
+            label={text("class", "Class")}
             value={filters.school_class}
-            placeholder="All classes"
+            placeholder={all}
             options={classes.map((item) => ({
               value: String(item.id),
               label: item.display_name || [item.name, item.stream].filter(Boolean).join(" "),
@@ -99,7 +114,7 @@ export default function ResourceFilters({
           />
         )}
         <SelectFilter
-          label="Sort"
+          label={text("sort", "Sort")}
           value={sort}
           placeholder="Title"
           options={[

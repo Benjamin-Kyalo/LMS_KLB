@@ -5,11 +5,11 @@ import { useAuth } from "../context/AuthContext";
 import { useSiteContent } from "../context/SiteContentContext";
 import PublicHeader from "../components/PublicHeader";
 import PublicFooter from "../components/PublicFooter";
-import ParticleHeadline from "../components/ParticleHeadline";
 import AnimatedSubmitButton from "../components/AnimatedSubmitButton";
 import RollingLabel from "../components/RollingLabel";
 import { useSectionStyle } from "../styles/sectionStyles";
 import { homeFor } from "../utilities/roles";
+import { readableError } from "../utilities/errorCopy";
 
 export default function Register() {
   const [params] = useSearchParams();
@@ -22,7 +22,9 @@ export default function Register() {
   const registerCopy = content.auth.register;
   const messages = content.messages || {};
   const somethingWrong = messages.errors?.somethingWrong
-    || "We could not complete that action. Try again, or contact support if the problem continues. Include the reference number shown on this page.";
+    || "We could not complete that action. Try again. If it continues, contact your school administrator or use the Help Centre.";
+  const passwordMismatch = content.appPages?.shared?.errors?.passwordMismatch
+    || "The passwords you entered do not match. Check both fields and try again.";
   const checkingAccount = messages.loading?.[6] || "Checking your account...";
   const roleOptions = registerCopy.roleOptions || [];
   const [schools, setSchools] = useState([]);
@@ -45,7 +47,7 @@ export default function Register() {
     let active = true;
     listAll("/institutions/public-institutions/")
       .then((rows) => { if (active) setSchools(rows); })
-      .catch((err) => { if (active) setError(err.message || somethingWrong); })
+      .catch((err) => { if (active) setError(readableError(err, somethingWrong)); })
       .finally(() => { if (active) setLoadingSchools(false); });
     return () => { active = false; };
   }, []);
@@ -73,7 +75,7 @@ export default function Register() {
       setLearnerPreview(data.learner);
     } catch (err) {
       setLearnerPreview(null);
-      setError(err.message || somethingWrong);
+      setError(readableError(err, somethingWrong));
     } finally {
       setLookingUpLearner(false);
     }
@@ -92,7 +94,7 @@ export default function Register() {
     setError(null);
     setNotice(null);
     if (form.password !== form.confirm) {
-      setError("Passwords do not match.");
+      setError(passwordMismatch);
       return;
     }
     const payload = { ...form };
@@ -111,7 +113,7 @@ export default function Register() {
       const data = await signIn(form.username, form.password);
       navigate(data.user?.onboarding?.is_complete === false ? "/onboarding" : homeFor(data.user));
     } catch (err) {
-      setError(err.message || somethingWrong);
+      setError(readableError(err, somethingWrong));
     } finally {
       setSaving(false);
     }
@@ -166,10 +168,10 @@ export default function Register() {
         <div className="public-auth-photo-scrim" aria-hidden="true" />
         <div className="public-auth-copy">
           <div className="overline">{registerCopy.overline}</div>
-          <ParticleHeadline text={registerCopy.heading} className="public-auth-headline" />
-          <p className="auth-copy-reveal auth-copy-reveal--delayed">{registerCopy.copy}</p>
+          <h1 className="public-auth-headline">{registerCopy.heading}</h1>
+          <p>{registerCopy.copy}</p>
           <div
-            className="notice info auth-copy-reveal auth-copy-reveal--delayed"
+            className="notice info"
             style={{ marginTop: "1rem" }}
           >
             {registerCopy.notice}

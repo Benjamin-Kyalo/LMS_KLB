@@ -7,8 +7,8 @@ import ThemeManager from "./ThemeManager";
 
 const TABS = [
   { id: "palette", label: "Colours", hint: "Choose the active palette or add your own." },
-  { id: "photos", label: "Photos", hint: "Replace, remove or restore managed images." },
-  { id: "words", label: "Words", hint: "Edit public headings, links and explanations." },
+  { id: "photos", label: "Photos", hint: "Upload the platform logo and manage public images." },
+  { id: "words", label: "Words", hint: "Edit brand details, public headings, links and explanations." },
   { id: "styles", label: "Styles", hint: "Set colours, corners and spacing for one public section." },
 ];
 

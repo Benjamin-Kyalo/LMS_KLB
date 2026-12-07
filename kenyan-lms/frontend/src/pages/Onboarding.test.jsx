@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Onboarding from "./Onboarding";
 
+const state = vi.hoisted(() => ({ role: "GUARDIAN" }));
+
 const mocks = vi.hoisted(() => ({
   api: {
     post: vi.fn(async () => ({})),
@@ -18,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../services/api", () => ({ api: mocks.api }));
 vi.mock("../context/AuthContext", () => ({
   useAuth: () => ({
-    user: { id: 2, username: "amina", first_name: "Amina", role: "GUARDIAN" },
+    user: { id: 2, username: "amina", first_name: "Amina", role: state.role },
     setUser: mocks.setUser,
   }),
 }));

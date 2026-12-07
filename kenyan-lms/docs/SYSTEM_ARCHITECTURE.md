@@ -191,7 +191,7 @@ and assigns classes → teacher signs in → onboarding checklist → teacher da
 
 ### Guardian links a learner
 
-Guardian registers → proposes learner identifier/code → admin or verification
+Guardian registers → submits learner identifier/code → admin or verification
 rule confirms link → guardian portal queries through linked-learner scope.
 
 ### Activate a palette

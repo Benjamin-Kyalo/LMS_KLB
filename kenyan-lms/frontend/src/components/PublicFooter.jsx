@@ -14,6 +14,8 @@ function safeHref(value) {
 function FooterLink({ item, className = "" }) {
   const href = safeHref(item?.href);
   const newTabHintId = useId();
+  const { content } = useSiteContent();
+  const opensNewTab = content.publicPages?.ui?.opensNewTab || "Opens in a new tab";
   if (/^https:\/\//i.test(href)) {
     return (
       <>
@@ -26,7 +28,7 @@ function FooterLink({ item, className = "" }) {
         >
           {item?.label}
         </a>
-        <span id={newTabHintId} className="sr-only">Opens in a new tab</span>
+        <span id={newTabHintId} className="sr-only">{opensNewTab}</span>
       </>
     );
   }
@@ -50,12 +52,12 @@ function FooterColumn({ title, links = [] }) {
 export default function PublicFooter() {
   const { content } = useSiteContent();
   const footer = content.footer || {};
+  const ui = content.publicPages?.ui || {};
   const sectionStyle = useSectionStyle("footer");
   const credit = footer.credit || {};
   const creditText = `${credit.prefix || ""}${credit.linkLabel || ""}${credit.suffix || ""}`.trim();
   const backToTop = () => {
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   return (
@@ -94,7 +96,7 @@ export default function PublicFooter() {
           {footer.disclaimer && <p className="public-footer-disclaimer">{footer.disclaimer}</p>}
         </div>
         <button type="button" className="public-back-to-top" onClick={backToTop}>
-          <RollingLabel>Back to top</RollingLabel>
+          <RollingLabel>{ui.backToTop || "Back to top"}</RollingLabel>
         </button>
       </div>
     </footer>

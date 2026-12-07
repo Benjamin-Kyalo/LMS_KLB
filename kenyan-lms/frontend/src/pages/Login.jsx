@@ -3,16 +3,26 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useSiteContent } from "../context/SiteContentContext";
 import PublicFooter from "../components/PublicFooter";
-import ParticleHeadline from "../components/ParticleHeadline";
 import AnimatedSubmitButton from "../components/AnimatedSubmitButton";
 import RollingLabel from "../components/RollingLabel";
 import { useSectionStyle } from "../styles/sectionStyles";
+import { useAppCopy } from "../utilities/appCopy";
 import { canUseAdmin, homeFor, ROLES } from "../utilities/roles";
 
 export default function Login({ variant = "standard" }) {
   const { signIn, loading, error } = useAuth();
   const { content } = useSiteContent();
+  const copy = useAppCopy();
   const loginCopy = content.auth.login;
+  const signInCopy = {
+    heading: copy("auth.signIn.heading", "Welcome back"),
+    supporting: copy("auth.signIn.supporting", loginCopy.publicIntro),
+    usernameLabel: copy("auth.signIn.usernameLabel", "Username"),
+    passwordLabel: copy("auth.signIn.passwordLabel", "Password"),
+    submitLabel: copy("auth.signIn.submitLabel", "Sign in"),
+    forgotLabel: copy("auth.signIn.forgotLabel", "Forgot your password?"),
+    newUser: copy("auth.signIn.newUser", loginCopy.publicIntro),
+  };
   const hero = content.hero;
   const messages = content.messages || {};
   const invalidLogin = messages.errors?.invalidLogin
@@ -65,25 +75,26 @@ export default function Login({ variant = "standard" }) {
             {content.header.brand.name}
           </div>
           <div>
-            <ParticleHeadline
-              text={isAdmin ? loginCopy.adminHeading : loginCopy.publicHeading}
-              className="auth-story-headline"
-            />
-            <p className="auth-story-copy auth-copy-reveal auth-copy-reveal--delayed">
+            <h1 className="auth-story-headline">
+              {isAdmin ? loginCopy.adminHeading : loginCopy.publicHeading}
+            </h1>
+            <p className="auth-story-copy">
               {loginCopy.storyCopy}
             </p>
           </div>
-          <div className="muted" style={{ color: "var(--ramp-300)", fontSize: "0.8rem" }}>
-            {loginCopy.footnote}
-          </div>
+          {loginCopy.footnote && (
+            <div className="muted" style={{ color: "var(--ramp-300)", fontSize: "0.8rem" }}>
+              {loginCopy.footnote}
+            </div>
+          )}
         </div>
 
         <div className="login-panel">
           <form className="auth-card-enter" onSubmit={handleSubmit} style={{ width: "100%", maxWidth: 380 }}>
             <div className="overline">{isAdmin ? (content.auth.admin?.overline || "Administration portal") : "Sign in"}</div>
-            <h2>{isAdmin ? "Administrator sign in" : "Welcome back"}</h2>
+            <h2>{isAdmin ? "Administrator sign in" : signInCopy.heading}</h2>
             <p className="muted">
-              {isAdmin ? loginCopy.adminIntro : loginCopy.publicIntro}
+              {isAdmin ? loginCopy.adminIntro : signInCopy.supporting}
             </p>
             {role && ROLES[role] && (
               <div className="notice info" style={{ margin: "0.75rem 0" }}>Signing in as {ROLES[role]}</div>
@@ -104,15 +115,15 @@ export default function Login({ variant = "standard" }) {
               </div>
             )}
             <div style={{ margin: "0.9rem 0" }}>
-              <label htmlFor="username">Username</label>
+              <label htmlFor="username">{signInCopy.usernameLabel}</label>
               <input id="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
             </div>
             <div style={{ margin: "0.9rem 0" }}>
-              <label htmlFor="password">Password</label>
+              <label htmlFor="password">{signInCopy.passwordLabel}</label>
               <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </div>
             <AnimatedSubmitButton disabled={loading} aria-busy={loading || undefined} style={{ width: "100%" }}>
-              Sign in
+              {signInCopy.submitLabel}
             </AnimatedSubmitButton>
             <div className="login-links">
               {isAdmin ? (
@@ -127,7 +138,7 @@ export default function Login({ variant = "standard" }) {
               ) : (
                 <>
                   <Link to="/reset-password" className="button-link login-link-secondary">
-                    <RollingLabel>Forgot your password?</RollingLabel>
+                    <RollingLabel>{signInCopy.forgotLabel}</RollingLabel>
                   </Link>
                   <Link to="/register" className="button-link login-link-primary">
                     <RollingLabel>Create a learner, guardian or teacher account</RollingLabel>
@@ -135,6 +146,9 @@ export default function Login({ variant = "standard" }) {
                 </>
               )}
             </div>
+            {!isAdmin && (
+              <p className="muted" style={{ margin: "0.75rem 0 0" }}>{signInCopy.newUser}</p>
+            )}
           </form>
         </div>
       </main>

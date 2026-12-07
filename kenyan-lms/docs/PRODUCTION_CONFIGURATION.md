@@ -220,7 +220,7 @@ token into logs, chat or documentation.
   server-side and never print or commit `.env` values.
 - **CORS / proxy:** `CORS_ALLOW_CREDENTIALS=True` is inherited in production,
   so `CORS_ALLOWED_ORIGINS` must be an explicit list of exact origins, matching
-  `CSRF_TRUSTED_ORIGINS`. The Vite `server.proxy` entries for `/api` and
+  `CSRF_TRUSTED_ORIGINS`. Locally, the defaults trust both Vite ports `5173` and `5174`, so a fallback dev server can still post with CSRF. The Vite `server.proxy` entries for `/api` and
   `/media` are development-only; the production web server must provide those
   routes. Because the session cookie uses `SameSite=Lax`, prefer a same-site
   deployment. `VITE_API_BASE_URL` is read at build time (`/api` in the frontend

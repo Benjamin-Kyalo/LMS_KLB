@@ -2,9 +2,9 @@
 
 This folder is the operating manual for the project. Every guide reflects
 the code that actually exists; unimplemented ideas are labelled as such.
-The current product name is **KLB Elimu**, a proposed digital learning
-initiative subject to organisational approval; older product names appear only
-where they describe historical data or retired roles.
+The current product name is **KLB Elimu**, a digital learning platform in
+active development; older product names appear only where they describe
+historical data or retired roles.
 
 ## Two sides of the application
 
@@ -60,24 +60,21 @@ offline/PWA/Capacitor claim below is superseded:
   sniffing and generic health errors. Production settings fail closed without
   a separate `PRODUCTION_SECRET_KEY`, SMTP host, allowed hosts and CORS
   origins. See `SECURITY_AUDIT.md`.
-- The homepage, sign-in and registration headings use an accessible canvas
-  particle headline (`frontend/src/components/ParticleHeadline.jsx`) with
-  palette-aware gradient colour, a soft halo, a left-to-right settle and a
-  legible base `<h1>` beneath the particles. Hover repulsion is a gentle
-  shimmer and reconstructs quickly, so headings stay clearly visible before
-  and after pointer interaction. Reduced-motion support, responsive resize and
-  cleanup are preserved.
-- Palette status as of 25 November 2026: Plum Harvest (`plum-harvest`, from
-  `color 7.png`) is active and the fresh-install default among eight built-ins;
-  earlier Ocean Blue active statements are historical.
-- Buttons use a small custom CSS/React interaction layer: `RollingLabel` keeps a
-  real accessible label with decorative duplicate text, `AnimatedSubmitButton`
-  gives auth submits press feedback, and `HoldToConfirmButton` gives destructive
-  actions a hold fill with Enter/Space fallback. Busy states show visible
-  rotating labels and set `aria-busy`; focus rings, reduced-motion support,
-  dialog semantics, accessible names and fixed status colours (red error,
-  green success, amber warning, blue info) are preserved. No new dependency was
-  added. See `DESIGN_SYSTEM.md`.
+- The homepage, sign-in and registration headings are ordinary, always-visible
+  `<h1>` elements. The earlier `ParticleHeadline` canvas remains as unused
+  historical code, but the blueprint direction removes gradients, halos,
+  shimmer, reading-progress animation and unnecessary motion from public chrome.
+- Palette status as of 27 November 2026: **KLB Navy and Gold**
+  (`klb-navy-gold`) is active and the fresh-install default among nine built-ins;
+  earlier Ocean Blue and Plum Harvest active statements are historical.
+- Buttons use a small custom CSS/React layer: `RollingLabel` is now a static
+  wrapper with one accessible label, `AnimatedSubmitButton` keeps its call-site
+  API without press animation, and `HoldToConfirmButton` still gives destructive
+  actions a hold fill with Enter/Space fallback. Busy states show visible labels
+  and set `aria-busy`; focus rings, reduced-motion support, dialog semantics,
+  accessible names and fixed status colours (red error, green success, amber
+  warning, blue info) are preserved. No new dependency was added. See
+  `DESIGN_SYSTEM.md`.
 - **Current role model:** built-ins are `SUPER_ADMIN` (global unrestricted,
   institution management and any role grant), `ADMIN` (unrestricted within its
   own institution; can create/assign custom roles; cannot grant `SUPER_ADMIN` or

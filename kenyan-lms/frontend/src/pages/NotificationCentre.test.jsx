@@ -73,4 +73,11 @@ describe("notification centre", () => {
     ));
     expect(mocks.push).toHaveBeenCalledWith("Notification preferences saved.", "success");
   });
+
+  it("shows the blueprint notification example alongside the live inbox", () => {
+    renderPage();
+    expect(screen.getByText(
+      /For example: We have introduced an improvement to KLB Elimu\. Visit the platform to explore the updated feature\./,
+    )).toBeTruthy();
+  });
 });

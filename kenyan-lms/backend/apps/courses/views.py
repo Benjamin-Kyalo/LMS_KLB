@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from apps.communications.services import notify_user
 from apps.core.audit import log_audit, record_change, snapshot
 from apps.core.constants import Capabilities
+from apps.core.notification_copy import notification_copy
 from apps.core.permissions import staff_or_capability_permission
 from apps.core.viewsets import InstitutionScopedQuerysetMixin, StaffWriteMixin
 from apps.courses.models import (
@@ -310,8 +311,7 @@ class SubmissionViewSet(InstitutionScopedQuerysetMixin, viewsets.ModelViewSet):
             notify_user(
                 submission.learner.user,
                 "Teacher feedback available",
-                "Your teacher has reviewed your work. Open the assignment to see "
-                "the feedback and suggestions.",
+                notification_copy("learner.feedbackAvailable"),
                 "ACADEMIC",
                 link,
             )
@@ -329,9 +329,10 @@ class SubmissionViewSet(InstitutionScopedQuerysetMixin, viewsets.ModelViewSet):
                 notify_user(
                     guardian_user,
                     "Teacher feedback available",
-                    "New teacher feedback has been shared for "
-                    f"{submission.learner.user.full_name}. Sign in to view the "
-                    "available information.",
+                    notification_copy(
+                        "parent.feedbackAvailable",
+                        {"Learner Name": submission.learner.user.full_name},
+                    ),
                     "ACADEMIC",
                     link,
                 )
@@ -393,8 +394,13 @@ class SubmissionViewSet(InstitutionScopedQuerysetMixin, viewsets.ModelViewSet):
             notify_user(
                 teacher,
                 "Assignment submission received",
-                f"{submission.learner.user.full_name} has submitted the assignment "
-                f"\"{submission.assignment.title}\". It is now available for review.",
+                notification_copy(
+                    "teacher.submissionReceived",
+                    {
+                        "Learner Name": submission.learner.user.full_name,
+                        "Assignment Title": submission.assignment.title,
+                    },
+                ),
                 "ACADEMIC",
                 f"/admin/submissions/{submission.pk}",
             )

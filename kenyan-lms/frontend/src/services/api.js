@@ -5,12 +5,15 @@
 import {
   enqueueWrite, getClientConfig, isCacheable, readCached, writeCached,
 } from "./lowBandwidth";
+import { readableError } from "../utilities/errorCopy";
 
 const BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
 export class ApiError extends Error {
   constructor(message, status, details) {
-    super(message);
+    // Components display error.message directly. Keep it professional here so
+    // no raw markup, JSON or stack trace can reach the page.
+    super(readableError(message, "The request could not be completed. Please try again."));
     this.status = status;
     this.details = details;
   }
@@ -107,17 +110,24 @@ function readableNonJsonMessage(text, status) {
 async function send(path, { method = "GET", body, headers = {} } = {}) {
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   const csrfToken = CSRF_METHODS.has(method.toUpperCase()) ? getCsrfToken() : "";
-  const response = await fetch(fullUrl(path), {
-    method,
-    credentials: "include",
-    headers: {
-      // FormData supplies its own boundary; setting JSON here breaks uploads.
-      ...(isForm ? {} : { "Content-Type": "application/json" }),
-      ...(csrfToken ? { "X-CSRFToken": csrfToken } : {}),
-      ...headers,
-    },
-    body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let response;
+  try {
+    response = await fetch(fullUrl(path), {
+      method,
+      credentials: "include",
+      headers: {
+        // FormData supplies its own boundary; setting JSON here breaks uploads.
+        ...(isForm ? {} : { "Content-Type": "application/json" }),
+        ...(csrfToken ? { "X-CSRFToken": csrfToken } : {}),
+        ...headers,
+      },
+      body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    // A network failure arrives as a TypeError. Convert it to the same safe
+    // error shape so pages never show browser internals.
+    throw new ApiError("We could not reach the server. Check your connection and try again.", 0);
+  }
 
   let data = null;
   const text = await response.text();
@@ -227,7 +237,12 @@ export const api = {
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       throw new ApiError("Downloads need a network connection. Try again.", 0);
     }
-    const response = await fetch(fullUrl(path), { credentials: "include" });
+    let response;
+    try {
+      response = await fetch(fullUrl(path), { credentials: "include" });
+    } catch {
+      throw new ApiError("We could not reach the server. Check your connection and try again.", 0);
+    }
     if (!response.ok) {
       let data = null;
       const text = await response.text();

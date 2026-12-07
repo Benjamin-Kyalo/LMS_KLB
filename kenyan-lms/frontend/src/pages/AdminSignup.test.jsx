@@ -34,6 +34,10 @@ describe("administrator invitation redemption", () => {
 
     expect(screen.getByText(/secure, single use invitation token/)).toBeTruthy();
     expect(screen.queryByText(/signed invitation/)).toBeNull();
+    expect(screen.getByRole("heading", { name: "Your learning space is ready." })).toBeTruthy();
+    expect(screen.getByText(
+      "You have been invited to join KLB Elimu. Complete your account setup to access the resources and activities made available to you.",
+    )).toBeTruthy();
     expect(screen.getByLabelText(/^Invitation token/).value).toBe("invite-token");
 
     fireEvent.change(screen.getByLabelText("Username"), { target: { value: "new_admin" } });
@@ -42,7 +46,7 @@ describe("administrator invitation redemption", () => {
     fireEvent.change(screen.getByLabelText("Last name"), { target: { value: "Admin" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "AdminPass123" } });
     fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "AdminPass123" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create administrator account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Activate Account" }));
 
     await waitFor(() => expect(screen.getByText("Admin home after redemption")).toBeTruthy());
     expect(mocks.api.post).toHaveBeenCalledWith(
@@ -65,9 +69,9 @@ describe("administrator invitation redemption", () => {
     fireEvent.change(screen.getByLabelText("Last name"), { target: { value: "Admin" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "AdminPass123" } });
     fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "Different123" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create administrator account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Activate Account" }));
 
-    expect(await screen.findByText("Passwords do not match.")).toBeTruthy();
+    expect(await screen.findByText("The passwords you entered do not match. Check both fields and try again.")).toBeTruthy();
     expect(mocks.api.post).not.toHaveBeenCalled();
   });
 });

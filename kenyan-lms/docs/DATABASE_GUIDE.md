@@ -86,11 +86,13 @@ Rollback regression tests live in
 `backend/apps/core/tests/test_write_atomicity.py` (failed user creation, CSV
 import rollback, invalid quiz submission and invalid site-content patch).
 
-## Managed photos and section styles
+## Managed images and section styles
 
-Administrator-uploaded public-site photos must be JPG, PNG or WebP, at least
-640×360 pixels and at most 5 MB. The server checks the file name, magic bytes
-and decoded image, so renaming a file does not pass validation. Per-section
+Administrator-uploaded public-site images must be JPG, PNG or WebP and at most
+5 MB. Photograph slots require at least 640×360 pixels; the `platform-logo`
+slot accepts a compact raster image of at least 64×64 pixels. The server checks
+the file name, magic bytes and decoded image, so renaming a file does not pass
+validation. Per-section
 styles are checked against an allowlist; raw CSS is rejected. See
 `PUBLIC_SITE_CONTENT.md` for the editor workflow.
 

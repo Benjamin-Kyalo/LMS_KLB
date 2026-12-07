@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_SITE_CONTENT, STYLE_SECTION_IDS, SITE_STYLE_GROUPS, mergeContent,
+  DEFAULT_SITE_CONTENT, SITE_CONTENT_GROUPS, STYLE_SECTION_IDS,
+  SITE_STYLE_GROUPS, mergeContent,
 } from "./publicSite";
 
 describe("editable site content", () => {
@@ -47,5 +48,18 @@ describe("editable site content", () => {
       radius: "",
       spacing: "",
     });
+  });
+
+  it("edits only managed interface labels that exist in the content defaults", () => {
+    const group = SITE_CONTENT_GROUPS.find((item) => item.id === "interface-labels");
+    expect(group).toBeTruthy();
+    expect(group.fields.length).toBeGreaterThan(40);
+    for (const field of group.fields) {
+      const value = field.path.split(".").reduce(
+        (current, key) => (current == null ? undefined : current[key]),
+        DEFAULT_SITE_CONTENT,
+      );
+      expect(typeof value, field.path).toBe("string");
+    }
   });
 });

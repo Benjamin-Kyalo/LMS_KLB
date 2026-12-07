@@ -128,8 +128,9 @@ Check the connection is live (failed uploads are not queued or replayed), the
 form sends `multipart/form-data`, `MEDIA_ROOT` exists and the file is within the
 size limit. The server sniffs magic bytes, so the content must really be JPG,
 PNG or WebP for a logo or an allowed type for a resource; renaming a file does
-not pass validation. Managed public-site photos must additionally be at least
-640×360 pixels and at most 5 MB; per-section styles accept allowlisted values
+not pass validation. Managed public-site photographs must additionally be at
+least 640×360 pixels, while `platform-logo` accepts at least 64×64 pixels; all
+are limited to 5 MB. Per-section styles accept allowlisted values
 only and raw CSS is rejected. A failed save rolls back cleanly — no partial
 record or file is left behind (see `DATABASE_GUIDE.md`).
 

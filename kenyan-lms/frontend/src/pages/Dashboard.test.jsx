@@ -3,8 +3,12 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Dashboard from "./Dashboard";
 
+const mocks = vi.hoisted(() => ({
+  user: { id: 1, username: "admin", role: "ADMIN" },
+}));
+
 vi.mock("../context/AuthContext", () => ({
-  useAuth: () => ({ user: { id: 1, username: "admin", role: "ADMIN" } }),
+  useAuth: () => ({ user: mocks.user }),
 }));
 
 const summary = {
@@ -34,7 +38,10 @@ vi.mock("../components/ChartCard", () => ({
 }));
 
 describe("Dashboard", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    mocks.user = { id: 1, username: "admin", role: "ADMIN" };
+  });
 
   it("renders clickable KPI cards and the visual report sections", () => {
     render(<MemoryRouter><Dashboard /></MemoryRouter>);
@@ -45,8 +52,35 @@ describe("Dashboard", () => {
     expect(screen.getByRole("region", { name: "Attendance over time" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Exam performance" })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Attendance mix" })).toBeNull();
-    expect(screen.getByRole("heading", { name: "Start here" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Review teacher approvals/i }).getAttribute("href")).toBe("/admin/teacher-approvals");
-    expect(screen.getByRole("link", { name: /Verify guardian links/i }).getAttribute("href")).toBe("/admin/guardian-links");
+    expect(screen.queryByText("Guided path")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Items Requiring Attention" })).toBeNull();
+  });
+
+  it("uses the school administrator blueprint copy and keeps unmatched placeholders", () => {
+    render(<MemoryRouter><Dashboard /></MemoryRouter>);
+
+    expect(screen.getByRole("heading", {
+      level: 1,
+      name: "Welcome to [School Name], [First Name].",
+    })).toBeTruthy();
+    expect(screen.getByText(
+      "Your school's learning activities, people and academic records are brought together here. Take a look at what is happening today and attend to anything that needs your attention.",
+    )).toBeTruthy();
+    expect(screen.getByText("A well-organised school creates more room for meaningful learning.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Total Learners: 12/ })).toBeTruthy();
+  });
+
+  it("uses the teacher blueprint copy with live names", () => {
+    mocks.user = {
+      id: 2, username: "grace", first_name: "Grace", role: "TEACHER",
+    };
+    render(<MemoryRouter><Dashboard /></MemoryRouter>);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Good morning, Grace." })).toBeTruthy();
+    expect(screen.getByText(
+      "Every learner arrives with questions. Your teaching helps them find the answers.",
+    )).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "To Do" })).toBeNull();
+    expect(screen.getByRole("link", { name: /Learners I Teach: 12/ })).toBeTruthy();
   });
 });

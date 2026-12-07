@@ -9,6 +9,7 @@ import FormField from "./FormField";
 import RollingLabel from "./RollingLabel";
 import HoldToConfirmButton from "./HoldToConfirmButton";
 import { TablePagination, TableToolbar } from "./TableTools";
+import { readableError } from "../utilities/errorCopy";
 
 // A reusable list + create + detail/edit + delete page for simple resources.
 // columns: [{key,label,render?}]
@@ -122,7 +123,7 @@ export default function ResourcePage({
       setEditing(null);
       reload();
     } catch (err) {
-      setFormError(err.message || "Something went wrong. Please try again.");
+      setFormError(readableError(err, "Your changes could not be saved. Check the details and try again."));
     } finally {
       setSaving(false);
     }
@@ -136,7 +137,7 @@ export default function ResourcePage({
       if (detail?.id === row.id) setDetail(null);
       reload();
     } catch (err) {
-      push(err.message, "error");
+      push(readableError(err, "The record could not be deleted. Try again."), "error");
     }
   }
 

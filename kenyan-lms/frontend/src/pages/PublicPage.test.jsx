@@ -39,9 +39,12 @@ describe("public information pages", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "About KLB Elimu" })).toBeTruthy();
     expect(screen.getByText("Learning deserves a thoughtful digital home.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Brand identity" })).toBeTruthy();
+    expect(screen.getByText("A place where teaching, learning and knowledge come together.")).toBeTruthy();
+    expect(screen.getByText("Thoughtful, knowledgeable, welcoming and dependable.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Our approach" })).toBeTruthy();
     expect(screen.getByText("Learning first")).toBeTruthy();
-    expect(screen.getByText(/KLB Elimu is being designed with attention/)).toBeTruthy();
+    expect(screen.getByText(/KLB Elimu is built with attention/)).toBeTruthy();
 
     cleanup();
     renderPage("teachers");
@@ -53,13 +56,13 @@ describe("public information pages", () => {
       .toBe("/login?role=TEACHER");
   });
 
-  it("renders legal pages from supplied content and keeps legal-review notes visible", () => {
+  it("renders legal pages from supplied content and hides legal-review notes", () => {
     renderPage("terms");
 
     expect(screen.getByRole("heading", { level: 1, name: "Terms of Use" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Using the platform" })).toBeTruthy();
     expect(screen.getByText("Keep account credentials private.")).toBeTruthy();
-    expect(screen.getByText(/final Terms of Use must be reviewed/)).toBeTruthy();
+    expect(screen.queryByText(/final Terms of Use must be reviewed/)).toBeNull();
     expect(screen.queryByText(/Do not promise a response time/)).toBeNull();
 
     cleanup();
@@ -68,7 +71,7 @@ describe("public information pages", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Acceptable Use Policy" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Expected conduct" })).toBeTruthy();
     expect(screen.getByText("Protect your account credentials.")).toBeTruthy();
-    expect(screen.getByText(/final Acceptable Use Policy must be reviewed/)).toBeTruthy();
+    expect(screen.queryByText(/final Acceptable Use Policy must be reviewed/)).toBeNull();
 
     cleanup();
     renderPage("privacy");
@@ -77,7 +80,7 @@ describe("public information pages", () => {
       .toBeTruthy();
     expect(screen.getByRole("heading", { name: "Important privacy principles" })).toBeTruthy();
     expect(screen.getByText("Collect only necessary information.")).toBeTruthy();
-    expect(screen.getByText(/final Privacy Notice, Terms of Use/)).toBeTruthy();
+    expect(screen.queryByText(/final Privacy Notice, Terms of Use/)).toBeNull();
 
     cleanup();
     renderPage("accessibility");
@@ -118,7 +121,23 @@ describe("public information pages", () => {
 
     await user.click(summary);
     expect(details.open).toBe(true);
-    expect(details).toHaveTextContent("proposed digital learning ecosystem");
+    expect(details).toHaveTextContent("digital learning ecosystem");
+  });
+
+  it("renders the managed pricing page without inventing prices", () => {
+    renderPage("pricing");
+
+    expect(screen.getByRole("heading", { level: 1, name: "Plans that fit your school." })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Subscription options" })).toBeTruthy();
+    for (const name of ["Starter", "School", "School Plus", "Institutional"]) {
+      expect(screen.getByRole("heading", { name })).toBeTruthy();
+    }
+    expect(screen.getByText("For schools beginning their digital learning journey.")).toBeTruthy();
+    expect(screen.getByText("Support terms are confirmed with KLB.")).toBeTruthy();
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "For current pricing, learner limits, content entitlements, storage allowances and support terms, use the Help Centre contact form.",
+    );
+    expect(screen.queryByText(/Ksh|\$/)).toBeNull();
   });
 
   it("posts the contact form and shows the managed confirmation with the returned reference", async () => {

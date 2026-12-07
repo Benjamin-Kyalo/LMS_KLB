@@ -63,7 +63,7 @@ class LearnerGuardian(models.Model):
 
 
 class GuardianLinkRequest(AutoReferenceModelMixin, InstitutionScopedModel):
-    """A guardian's proposed learner link, pending administrative verification."""
+    """A guardian's learner-link request, pending administrative verification."""
 
     STATUS_CHOICES = [
         ("PENDING", "Pending"),

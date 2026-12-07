@@ -21,9 +21,18 @@ function safeHref(value) {
   return "/";
 }
 
+function safeAssetSrc(value) {
+  const src = String(value || "");
+  if (src.startsWith("/") && !src.startsWith("//")) return src;
+  if (/^https:\/\//i.test(src)) return src;
+  return "";
+}
+
 function HeaderLink({ item, className = "", onNavigate }) {
   const href = safeHref(item?.href);
   const newTabHintId = useId();
+  const { content } = useSiteContent();
+  const opensNewTab = content.publicPages?.ui?.opensNewTab || "Opens in a new tab";
   if (/^https:\/\//i.test(href)) {
     return (
       <>
@@ -37,7 +46,7 @@ function HeaderLink({ item, className = "", onNavigate }) {
         >
           {item?.label}
         </a>
-        <span id={newTabHintId} className="sr-only">Opens in a new tab</span>
+        <span id={newTabHintId} className="sr-only">{opensNewTab}</span>
       </>
     );
   }
@@ -49,11 +58,14 @@ function HeaderLink({ item, className = "", onNavigate }) {
 }
 
 export default function PublicHeader({
-  links, ariaLabel = "Public navigation", showSignIn = true,
+  links, ariaLabel, showSignIn = true,
 }) {
   const { content } = useSiteContent();
   const user = useOptionalAuth()?.user || null;
+  const ui = content.publicPages?.ui || {};
+  const navLabel = ariaLabel || ui.publicNavigation || "Public navigation";
   const header = content.header;
+  const logoSrc = safeAssetSrc(header.brand.logoSrc);
   const items = links || header.links || [];
   const sectionStyle = useSectionStyle("header");
   const navId = useId();
@@ -75,7 +87,17 @@ export default function PublicHeader({
     <header className="public-topbar view-enter section-styled" style={sectionStyle}>
       <div className="public-topbar-inner">
         <Link to="/" className="public-brand" onClick={closeMenu}>
-          <span className="public-mark">{header.brand.mark}</span>
+          {logoSrc ? (
+            <img
+              className="public-brand-logo"
+              src={logoSrc}
+              alt={header.brand.logoAlt || ""}
+              width="64"
+              height="64"
+            />
+          ) : (
+            <span className="public-mark">{header.brand.mark}</span>
+          )}
           <span>
             <strong>{header.brand.name}</strong>
             <small>{header.brand.subtitle}</small>
@@ -91,12 +113,12 @@ export default function PublicHeader({
               onClick={() => setMenuOpen((open) => !open)}
             >
               {menuOpen ? <X size={18} strokeWidth={2} aria-hidden="true" /> : <Menu size={18} strokeWidth={2} aria-hidden="true" />}
-              <span>{menuOpen ? "Close menu" : "Menu"}</span>
+              <span>{menuOpen ? (ui.closeMenu || "Close menu") : (ui.menu || "Menu")}</span>
             </button>
             <nav
               id={navId}
               className={`public-nav${menuOpen ? " is-open" : ""}`}
-              aria-label={ariaLabel}
+              aria-label={navLabel}
             >
               {items.map((item, index) => (
                 <HeaderLink
@@ -113,7 +135,7 @@ export default function PublicHeader({
                     className="button-link public-nav-cta"
                     onClick={closeMenu}
                   >
-                    {user.full_name || user.username} dashboard
+                    {user.full_name || user.username} {ui.workspaceDashboard || "dashboard"}
                   </Link>
                 ) : (
                   <HeaderLink

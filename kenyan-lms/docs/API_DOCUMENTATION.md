@@ -528,17 +528,18 @@ A backup was taken first at `backups/lms_20261123_134452.sql`.
 | POST | `/api/theming/palettes/{id}/activate/` | `SUPER_ADMIN`, `ADMIN`, or custom role with `appearance.manage` | Choose one active palette |
 | GET | `/api/theming/site-content/` | Public | Merged wording, photos and section styles |
 | PATCH | `/api/theming/site-content/` | `SUPER_ADMIN`, `ADMIN`, or custom role with `appearance.manage` | Validate and save edited wording or section styles |
-| POST | `/api/theming/site-content/image/` | `SUPER_ADMIN`, `ADMIN`, or custom role with `appearance.manage` | Upload and publish one allowlisted photo slot |
-| DELETE | `/api/theming/site-content/image/{slot}/` | `SUPER_ADMIN`, `ADMIN`, or custom role with `appearance.manage` | Clear one managed photo slot |
+| POST | `/api/theming/site-content/image/` | `SUPER_ADMIN`, `ADMIN`, or custom role with `appearance.manage` | Upload and publish one allowlisted image slot, including the platform logo |
+| DELETE | `/api/theming/site-content/image/{slot}/` | `SUPER_ADMIN`, `ADMIN`, or custom role with `appearance.manage` | Clear one managed image slot |
 | POST | `/api/theming/site-content/image/{slot}/reset/` | `SUPER_ADMIN`, `ADMIN`, or custom role with `appearance.manage` | Restore one slot to its shipped default |
 | POST | `/api/theming/site-content/hero-image/` | `SUPER_ADMIN`, `ADMIN`, or custom role with `appearance.manage` | Legacy alias that uploads the homepage hero slot |
 
-As of 25 November 2026, eight built-in palettes are seeded: Ocean Blue
+As of 27 November 2026, nine built-in palettes are seeded: Ocean Blue
 Serenity, Sage Green, Blue Coral Daylight, Forest Green, Citrus Bloom, Heritage
-Spice, Bright Horizon and Plum Harvest. Plum Harvest (`plum-harvest`, from
-`color 7.png`) is the current active palette and the fresh-install default;
-`theming.0004_seed_and_activate_plum_harvest` applied that selection locally.
-All eight are available for activation without changing component code.
+Spice, Bright Horizon, Plum Harvest and blueprint-derived KLB Navy and Gold.
+KLB Navy and Gold (`klb-navy-gold`) is the current active palette and the
+fresh-install default; `theming.0011_navy_gold_and_managed_ui` applied that
+selection locally. All nine are available for activation without changing
+component code.
 
 A site content PATCH accepts `{ "content": { ... } }` or a bare content object.
 Only known sections and keys are kept. Links must be local paths such as
@@ -549,11 +550,13 @@ audit entry. Section styles accept only six-digit hex colours and the supplied
 corner and spacing choices; there is no raw CSS field. A background and text
 colour pair must reach 4.5:1 contrast.
 
-Managed photo uploads accept a multipart field named `image` (or `file`) plus a
-`slot` chosen from `hero`, `workspace-learning`, `workspace-school`,
-`workspace-publishing`, `insights`, `login`, `register` and `tutor`. JPG, PNG and
-WebP files at least 640×360 px and at most 5 MB are checked by extension, bytes
+Managed image uploads accept a multipart field named `image` (or `file`) plus a
+`slot` chosen from `platform-logo`, `hero`, `workspace-learning`,
+`workspace-school`, `workspace-publishing`, `insights`, `spotlight`, `login`,
+`register` and `tutor`. JPG, PNG and WebP files are checked by extension, bytes
 and decoded image before being stored under `MEDIA_ROOT/site-content/<slot>/`.
+Photograph slots require at least 640×360 px; `platform-logo` accepts at least
+64×64 px. All slots are limited to 5 MB.
 A successful upload updates only that slot, returns the published content and
 writes a `site_content.image_uploaded` audit entry. `DELETE` clears the slot and
 writes `site_content.image_removed`; `POST .../reset/` restores the shipped

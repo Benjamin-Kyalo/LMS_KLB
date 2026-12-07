@@ -8,17 +8,20 @@ import Loading from "../components/Loading";
 import { isGuardian, isLearner } from "../utilities/roles";
 import { useTheme } from "../context/ThemeContext";
 import { useSiteContent } from "../context/SiteContentContext";
+import { useAppCopy } from "../utilities/appCopy";
+import { readableError } from "../utilities/errorCopy";
 
 export default function PortalHome() {
   const { user } = useAuth();
   const { colors } = useTheme();
   const { content } = useSiteContent();
+  const copy = useAppCopy();
   const messages = content.messages || {};
   const reportsIntro = messages.pageIntroductions?.reports
     || "Explore the available records and reports to understand activity and progress.";
   const reportLoading = messages.loading?.[5] || "Preparing your report...";
   const somethingWrong = messages.errors?.somethingWrong
-    || "We could not complete that action. Try again, or contact support if the problem continues. Include the reference number shown on this page.";
+    || "We could not complete that action. Try again. If it continues, contact your school administrator or use the Help Centre.";
   const { data: learners, loading } = useList("/reports/my-learners/");
   const [report, setReport] = useState(null);
   const [error, setError] = useState(null);
@@ -27,13 +30,18 @@ export default function PortalHome() {
     if (loading || !learners.length || report) return;
     api.get(`/reports/learner/${learners[0].id}/`)
       .then(setReport)
-      .catch((err) => setError(err.message || somethingWrong));
+      .catch((err) => setError(readableError(err, somethingWrong)));
   }, [loading, learners, report]);
 
   if (!isLearner(user) && !isGuardian(user)) return <Navigate to="/admin" replace />;
   if (loading) return <Loading label={reportLoading} />;
 
   const guardian = isGuardian(user);
+  const dashboardKey = guardian ? "parent" : "learner";
+  const welcomeValues = {
+    "First Name": user?.first_name,
+    "Parent Name": user?.first_name,
+  };
   const attendanceData = Object.entries(report?.attendance || {}).map(([status, value]) => ({
     status,
     label: status.charAt(0) + status.slice(1).toLowerCase(),
@@ -52,9 +60,10 @@ export default function PortalHome() {
     <section>
       <div className="page-head">
         <div>
-          <div className="overline">{guardian ? "Family" : "Your learning"}</div>
-          <h1>Habari, {user.first_name || user.username}</h1>
-          <p className="muted" style={{ marginTop: "0.2rem" }}>{reportsIntro}</p>
+          <div className="overline">{copy(`dashboards.${dashboardKey}.title`, guardian ? "Family" : "Your learning")}</div>
+          <h1>{copy(`dashboards.${dashboardKey}.welcome`, `Habari, ${user.first_name || user.username}`, welcomeValues)}</h1>
+          <p className="muted" style={{ marginTop: "0.2rem" }}>{copy(`dashboards.${dashboardKey}.intro`, reportsIntro)}</p>
+          <p className="muted">{copy(`dashboards.${dashboardKey}.subIntro`)}</p>
         </div>
       </div>
 
@@ -84,17 +93,24 @@ export default function PortalHome() {
             <div className="stat-grid" style={{ marginBottom: 0, marginTop: "0.8rem" }}>
               <div className="stat">
                 <div className="num">{report?.average_score ?? "—"}</div>
-                <div className="label">Average score</div>
+                <div className="label">
+                  {copy(guardian ? "dashboards.parent.cards.3" : "dashboards.learner.cards.5", "Average score")}
+                </div>
               </div>
               <div className="stat secondary">
                 <div className="num">
                   {attendanceData.find((item) => item.status === "PRESENT")?.value ?? "—"}
                 </div>
-                <div className="label">Days present</div>
+                <div className="label">
+                  {guardian ? copy("dashboards.parent.cards.1", "Days present") : "Days present"}
+                </div>
               </div>
             </div>
           </div>
 
+          <h2 style={{ marginTop: "1rem" }}>
+            {copy(guardian ? "dashboards.parent.sections.2.title" : "dashboards.learner.sections.2.title", "Progress")}
+          </h2>
           <div className="chart-grid">
             <ChartCard
               title="Attendance"
@@ -117,8 +133,10 @@ export default function PortalHome() {
       )}
 
       <div className="panel panel-pad">
-        <h2>Continue</h2>
-        <div className="quick-links">
+        <h2>
+          {copy(guardian ? "dashboards.parent.sections.1.title" : "dashboards.learner.sections.0.title", "Continue")}
+        </h2>
+        <div className="portal-shortcuts">
           <Link to="/portal/courses">Open my courses →</Link>
           <Link to="/portal/textbooks">Read a textbook →</Link>
           <Link to="/portal/assignments">View assignments →</Link>

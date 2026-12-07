@@ -3,8 +3,9 @@
 **Current direction:** normal web app only. The PWA/offline UI (sync banners,
 queued-change notices and the dedicated sync page) was removed. The visual
 system below describes the current palette and interaction conventions; earlier
-palette states are recorded historically. The homepage hero uses an accessible
-canvas particle headline with a real `<h1>` and reduced-motion support. See
+palette states are recorded historically. The homepage, sign-in and registration
+headlines are ordinary, always-visible `<h1>` elements; the earlier canvas
+particle headline is unused historical code. See
 `README.md` and `SECURITY_AUDIT.md`. The optional low-bandwidth screen uses the
 same status colours and does not reintroduce PWA UI; see
 `OFFLINE_MODE_REVERSAL.md`.
@@ -27,27 +28,24 @@ fixed so error, success, warning and info keep their familiar meanings.
   admin CRUD/activation endpoints.
 - `frontend/src/context/ThemeContext.jsx` — fetches, caches and applies the
   active palette.
-- `frontend/src/styles/tokens.css` — semantic aliases plus the Plum Harvest
+- `frontend/src/styles/tokens.css` — semantic aliases plus the KLB Navy and Gold
   fallback ramp used before the API responds or when the request fails.
 - `frontend/src/styles/palette.js` — helpers that derive CSS variables, chart
   series colours and WCAG contrast values from the active palette.
 
 The original extraction and approval record for Ocean Blue Serenity is
-`docs/OCEAN_PALETTE.md`; its earlier active state is historical. **Current
-status (25 November 2026):** the catalogue has **eight** built-in palettes —
-Ocean Blue Serenity, Sage Green, Blue Coral Daylight, Forest Green, Citrus
-Bloom, Heritage Spice, Bright Horizon and Plum Harvest. Plum Harvest
-(`plum-harvest`) is both the active selection and the fresh-install default after
-the local `theming.0004_seed_and_activate_plum_harvest` migration. Administrators
-can apply any of them from **Administration → Theme & colours** at `/admin/theme`.
+`docs/OCEAN_PALETTE.md`; its earlier active state is historical. Earlier passes
+seeded eight built-in palettes, including Plum Harvest. **Current status
+(27 November 2026):** the catalogue has nine built-ins. The ninth is
+**KLB Navy and Gold** (`klb-navy-gold`), which follows the supplied blueprint and
+is both the active selection and fresh-install default after the local
+`theming.0011_navy_gold_and_managed_ui` migration. Administrators can apply any
+palette from **Administration → Theme & colours** at `/admin/theme`.
 `SUPER_ADMIN` and `ADMIN` can also manage the catalogue; a custom role needs
 `admin.access` plus `appearance.manage` (backend-enforced). Learners, guardians
 and teachers cannot.
 
-The six palettes added after the original Ocean Blue Serenity and Sage Green
-pair are:
-
-| Palette | Source image | Exact swatches kept in the ramp |
+| Palette | Source | Exact swatches kept in the ramp |
 |---|---|---|
 | Blue Coral Daylight | `new color.png` | `#324376`, `#586BA4`, `#F76C5E`, `#F68E5F`, `#F5DD90` |
 | Forest Green | `color 2.png` | `#03440C`, `#036016`, `#04773B`, `#058E3F`, `#069E2D` |
@@ -55,35 +53,59 @@ pair are:
 | Heritage Spice | `color 4.png` | `#034732`, `#008148`, `#EF2917`, `#EF8A17`, `#C6C013` |
 | Bright Horizon | `color 5.png` | `#FF5964`, `#35A7FF`, `#6BF178`, `#FFE74C` |
 | Plum Harvest | `color 7.png` | `#291720`, `#820263`, `#D90368`, `#04A777`, `#FB8B24` |
+| KLB Navy and Gold | Content blueprint | `#0F2D52`, `#1B4F82`, `#2D6DA8`, `#C9971E`, `#E9B73C` |
 
-Plum Harvest's full ramp is 900 `#1A0F14`, 800 `#291720`, 700 `#820263`,
-600 `#D90368`, 500 `#04A777`, 400 `#FB8B24`, 300 `#FFB067`, 200 `#FFD9B8`
-and 100 `#FFF3E8`. Darker 900/800/700 steps are derived where needed so text
-shades pass the 4.5:1 admin contrast check; lighter steps are derived from the
-lightest source swatch. The earlier seeding migrations are idempotent and leave
-the active selection alone; `theming.0004_seed_and_activate_plum_harvest` was
-applied locally to seed and activate Plum Harvest.
+KLB Navy and Gold's full ramp is 900 `#071A33`, 800 `#0F2D52`, 700 `#1B4F82`,
+600 `#2D6DA8`, 500 `#C9971E`, 400 `#E9B73C`, 300 `#F6D67A`, 200 `#FFF0C2`
+and 100 `#FFF9E8`. The 900/800/700 text shades reach 17.43:1, 13.84:1 and
+8.44:1 on white. Earlier seeding migrations are idempotent and leave the active
+selection alone; `theming.0011_navy_gold_and_managed_ui` seeded and activated
+this palette and added the managed interface labels.
 
-## Fallback palette hierarchy (Plum Harvest)
+## Fallback palette hierarchy (KLB Navy and Gold)
 
-These are the fallback values for Plum Harvest. When another palette is active,
-the same token roles follow that palette's ramp.
+These are the fallback values for KLB Navy and Gold. When another palette is
+active, the same token roles follow that palette's ramp.
 
 | Step | Token | Default hex | Use |
 |---|---|---|---|
-| 900 | `--ramp-900` / `--ink` | `#1A0F14` | Headings, dark panels, text on pale surfaces |
-| 800 | `--ramp-800` / `--primary` | `#291720` | Buttons, active navigation, rules, body text |
-| 700 | `--ramp-700` / `--link` | `#820263` | Links, focus rings, muted text on white |
-| 600 | `--ramp-600` | `#D90368` | Charts and decorative accents; not small text |
-| 500 | `--ramp-500` | `#04A777` | Charts and decorative accents; not text |
-| 400 | `--ramp-400` | `#FB8B24` | Borders, badges, decorative rules |
-| 300 | `--ramp-300` | `#FFB067` | Borders, illustration fills |
-| 200 | `--ramp-200` / `--tint-strong` | `#FFD9B8` | Strong pale tint |
-| 100 | `--ramp-100` / `--tint` | `#FFF3E8` | Hover and selected rows |
+| 900 | `--ramp-900` / `--ink` | `#071A33` | Headings, dark panels, text on pale surfaces |
+| 800 | `--ramp-800` / `--primary` | `#0F2D52` | Buttons, active navigation, rules, body text |
+| 700 | `--ramp-700` / `--link` | `#1B4F82` | Links, focus rings, muted text on white |
+| 600 | `--ramp-600` | `#2D6DA8` | Charts and decorative accents; not small text |
+| 500 | `--ramp-500` | `#C9971E` | Gold highlights and selected elements |
+| 400 | `--ramp-400` | `#E9B73C` | Borders, badges, decorative rules |
+| 300 | `--ramp-300` | `#F6D67A` | Borders, illustration fills |
+| 200 | `--ramp-200` / `--tint-strong` | `#FFF0C2` | Strong pale warm tint |
+| 100 | `--ramp-100` / `--tint` | `#FFF9E8` | Hover and selected rows |
 | Page/surface | `--paper` / `--surface` / `--white` | `#FFFFFF` | Page, cards, tables, forms, modals |
 
 Text on pale tints uses `--ink`; the administrator form checks that the three
 darkest shades of every palette reach at least 4.5:1 on white.
+
+## Blueprint colour direction
+
+The supplied content blueprint states the intended direction exactly:
+
+> Use KLB's established corporate identity as the reference point. The interface should feel educational and professional, not like a generic technology dashboard.
+>
+> Navy blue for authority, navigation and important actions.
+>
+> KLB gold or yellow for highlights and selected elements.
+>
+> White and warm neutral backgrounds for reading.
+>
+> Carefully selected supporting colours for assessment results and statuses.
+>
+> Do not use excessive gradients, meaningless decorative cards or unnecessary animations.
+
+The current runtime palette is KLB Navy and Gold. Administrators can select or
+onboard other validated palettes at `/admin/theme`; raw CSS is never accepted,
+and every background/text pair must reach 4.5:1 contrast. The status colours
+remain fixed red error, green success, amber warning and blue information.
+Excessive gradients, decorative scroll indicators, rolling labels, route
+entrances and auth-card motion were removed from the public and shared chrome;
+labels stay visible before, during and after interaction.
 
 ## Semantic states
 
@@ -105,22 +127,14 @@ as “Error” and “Warning”; preserve them. The former “Queued offline”
 queue. A failed mutation now shows an ordinary error and the change remains
 unsaved.
 
-## Particle headlines
+## Headlines
 
-`frontend/src/components/ParticleHeadline.jsx` draws the homepage, sign-in and
-registration headlines on a canvas. Each heading uses a restrained palette
-gradient with a soft halo and a short left-to-right settle, so the assembly
-reads as deliberate typography rather than random noise. Dark headings use
-white through warm ivory into bright cyan; the light-background registration
-heading moves from deep navy through royal blue into cyan. The accessible
-`<h1>` stays legible beneath the particles at a palette-aware base opacity, so
-hover repulsion can never make the words disappear; the motion is a gentle
-shimmer that reconstructs quickly on pointer leave. Accessibility is part of
-the component, not an afterthought: the real text stays in the DOM, the canvas
-is decorative and `aria-hidden`, `prefers-reduced-motion` disables the
-animation, pointer and touch repulsion work on their respective devices, and
-the canvas resizes responsively and cleans up its listeners/animation frame on
-unmount. Keep the real heading when editing copy.
+The homepage, sign-in and registration headlines are ordinary, always-visible
+`<h1>` elements. `frontend/src/components/ParticleHeadline.jsx` and its component
+test remain in the repository as unused historical code; they are no longer
+imported by any page. This keeps the real heading in the DOM with no canvas,
+gradient halo, shimmer or pointer repulsion, and avoids an unnecessary animation
+dependency. Keep the real heading when editing copy.
 
 ## Type and shape
 
@@ -144,7 +158,7 @@ unmount. Keep the real heading when editing copy.
 - `button.info` and links use `--link`; the default button stays `--primary`.
 - Recharts series come from `useTheme().colors.chart` and attendance/score
   colours from the same derived theme object. No chart hardcodes a hex value.
-- Public pages use an announcement → quick-link ribbon → hero → trust strip →
+- Public pages use an announcement → hero → trust strip →
   photographed workspace cards → everyday routines → access table → three-step
   guide with a readiness checklist → progress/insights → accessibility notes →
   library spotlight → interactive role selector → support callout → native
@@ -173,15 +187,15 @@ unmount. Keep the real heading when editing copy.
 
 ### Button interactions
 
-The UI uses a small local interaction layer: `RollingLabel` keeps a real,
-always-present accessible label and adds a decorative duplicate for rolling
-hover/focus text; `AnimatedSubmitButton` gives authentication submits brief press
-feedback; and `HoldToConfirmButton` gives destructive actions a measured hold
-fill with an immediate Enter/Space fallback. Busy controls show visible rotating
-labels and set `aria-busy`. Focus rings, reduced-motion behaviour, dialog
-semantics, accessible names and the fixed semantic status colours above are
-preserved. This motion is custom CSS/React inspired by `motion.dev/ui/buttons`:
-no new dependency and no generic AI-looking form template was introduced.
+The UI uses a small local interaction layer: `RollingLabel` is a static wrapper
+with one always-visible accessible label; `AnimatedSubmitButton` keeps its
+call-site API without press animation; and `HoldToConfirmButton` gives destructive
+actions a measured hold fill with an immediate Enter/Space fallback. Busy
+controls show visible labels and set `aria-busy`. Focus rings, reduced-motion
+behaviour, dialog semantics, accessible names and the fixed semantic status
+colours above are preserved. The blueprint direction removed decorative rolling,
+press and route-entrance motion; no animation dependency was added and no generic
+AI-looking form template was introduced.
 
 ## Accessibility rule
 

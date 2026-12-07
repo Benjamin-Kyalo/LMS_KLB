@@ -8,15 +8,15 @@
  */
 :root {
   /* Nine-step ramp. Overwritten at runtime from the server catalogue. */
-  --ramp-900: #1a0f14;
-  --ramp-800: #291720;
-  --ramp-700: #820263;
-  --ramp-600: #d90368;
-  --ramp-500: #04a777;
-  --ramp-400: #fb8b24;
-  --ramp-300: #ffb067;
-  --ramp-200: #ffd9b8;
-  --ramp-100: #fff3e8;
+  --ramp-900: #071a33;
+  --ramp-800: #0f2d52;
+  --ramp-700: #1b4f82;
+  --ramp-600: #2d6da8;
+  --ramp-500: #c9971e;
+  --ramp-400: #e9b73c;
+  --ramp-300: #f6d67a;
+  --ramp-200: #fff0c2;
+  --ramp-100: #fff9e8;
   --white: #ffffff;
 
   /* Surfaces: white-dominant. Pale tints are accents, not page backgrounds. */
@@ -62,8 +62,8 @@
   --error-bg: var(--bad-bg);
 
   /* Translucent values derived from the ramp at runtime. */
-  --modal-scrim: rgba(26, 15, 20, 0.55);
-  --index-tag: rgba(41, 23, 32, 0.92);
+  --modal-scrim: rgba(7, 26, 51, 0.55);
+  --index-tag: rgba(15, 45, 82, 0.92);
 
   --radius: 6px;
   /* Century Gothic is the preferred face. The fallbacks keep the same calm,

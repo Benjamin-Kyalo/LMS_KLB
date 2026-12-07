@@ -7,6 +7,7 @@ import FormField from "../components/FormField";
 import RollingLabel from "../components/RollingLabel";
 import { useSiteContent } from "../context/SiteContentContext";
 import { useSectionStyle } from "../styles/sectionStyles";
+import { readableError } from "../utilities/errorCopy";
 
 function asText(value) {
   if (value === null || value === undefined || value === "") return "—";
@@ -22,7 +23,7 @@ export default function TutorWorkspace({ portal = false }) {
   const { content } = useSiteContent();
   const siteMessages = content.messages || {};
   const somethingWrong = siteMessages.errors?.somethingWrong
-    || "We could not complete that action. Try again, or contact support if the problem continues. Include the reference number shown on this page.";
+    || "We could not complete that action. Try again. If it continues, contact your school administrator or use the Help Centre.";
   const resourcesLoading = siteMessages.loading?.[2] || "Opening your learning resources...";
   const tutorNavLabel = (content.app?.portalNav || []).find((item) => item.key === "tutor")?.label || "Ask the tutor";
   const sectionStyle = useSectionStyle("tutor");
@@ -48,7 +49,7 @@ export default function TutorWorkspace({ portal = false }) {
       setQuestion("");
       messages.reload();
     } catch (err) {
-      push(err.message || somethingWrong, "error");
+      push(readableError(err, somethingWrong), "error");
     } finally {
       setBusy(false);
     }
@@ -127,7 +128,7 @@ export default function TutorWorkspace({ portal = false }) {
                 conversations.reload();
                 setActiveId(created.id);
                 setNewTitle("");
-              } catch (err) { push(err.message || somethingWrong, "error"); }
+              } catch (err) { push(readableError(err, somethingWrong), "error"); }
             }}
           >
             <FormField label="New conversation" full>

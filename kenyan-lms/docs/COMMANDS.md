@@ -99,7 +99,7 @@ and low-bandwidth stale-write checks. Optional switches are read from `.env`:
 The latest recorded results are in `docs/TESTING_CHECKLIST.md`. After the
 web-only/security work, the focused backend auth/account/core/tutor/KEMIS/
 security suite is passing (**71 tests**) and the full backend suite passes
-(**221 tests**). Older full-suite results such as **100 passed** and
+(**319 tests**). Older full-suite results such as **100 passed** and
 **95 passed** are historical; the later feature-round totals are in the
 checklist.
 

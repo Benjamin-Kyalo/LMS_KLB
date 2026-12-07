@@ -37,7 +37,7 @@ describe("public sign-in page", () => {
   it("does not advertise the internal administration portal", () => {
     const { container } = renderPage();
     expect(container.querySelector('img[src="/images/signin-time.jpg"]')).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 2, name: "Welcome back" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Welcome back." })).toBeTruthy();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect([...container.querySelectorAll("a")].some((link) => (link.getAttribute("href") || "").includes("/admin"))).toBe(false);
   });
@@ -59,8 +59,10 @@ describe("public sign-in page", () => {
             publicHeading: "Custom sign in heading",
             storyCopy: "Custom sign in story",
             footnote: "Custom sign in footnote",
-            publicIntro: "Custom sign in note",
           },
+        },
+        appPages: {
+          auth: { signIn: { supporting: "Custom sign in note" } },
         },
       },
     };
@@ -80,15 +82,15 @@ describe("public sign-in page", () => {
     mocks.authError = "Invalid credentials";
     renderPage();
 
-    await user.type(screen.getByLabelText("Username"), "amina");
+    await user.type(screen.getByLabelText("Email address or username"), "amina");
     await user.type(screen.getByLabelText("Password"), "wrong-password");
-    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await user.click(screen.getByRole("button", { name: "Sign In" }));
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain(getSiteContent().messages.errors.invalidLogin);
     expect(alert.textContent).not.toContain("Invalid credentials");
-    expect(screen.getByLabelText("Username")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
+    expect(screen.getByLabelText("Email address or username")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sign In" })).toBeTruthy();
   });
 
   it("sends an incomplete account to first-time setup", async () => {
@@ -98,10 +100,26 @@ describe("public sign-in page", () => {
     });
     renderPage();
 
-    await user.type(screen.getByLabelText("Username"), "amina");
+    await user.type(screen.getByLabelText("Email address or username"), "amina");
     await user.type(screen.getByLabelText("Password"), "StrongPass123!");
-    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await user.click(screen.getByRole("button", { name: "Sign In" }));
 
     await waitFor(() => expect(screen.getByText("First-time setup")).toBeTruthy());
+  });
+
+  it("renders the exact blueprint sign-in wording", () => {
+    renderPage();
+
+    expect(screen.getByRole("heading", { level: 2, name: "Welcome back." })).toBeTruthy();
+    expect(screen.getAllByText(
+      "Your classroom, learning resources and school activities are just a sign-in away.",
+    ).length).toBeGreaterThan(0);
+    expect(screen.getByLabelText("Email address or username")).toBeTruthy();
+    expect(screen.getByLabelText("Password")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sign In" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Forgot Password?" })).toBeTruthy();
+    expect(screen.getByText(
+      "New to KLB Elimu? You can create a learner, guardian or teacher account, or contact your school administrator for access.",
+    )).toBeTruthy();
   });
 });

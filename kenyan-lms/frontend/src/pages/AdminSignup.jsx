@@ -7,6 +7,12 @@ import PublicHeader from "../components/PublicHeader";
 import PublicFooter from "../components/PublicFooter";
 import AnimatedSubmitButton from "../components/AnimatedSubmitButton";
 import { useSectionStyle } from "../styles/sectionStyles";
+import { readableError } from "../utilities/errorCopy";
+
+function dotted(source, path, fallback = "") {
+  const found = String(path).split(".").reduce((value, key) => value?.[key], source);
+  return typeof found === "string" && found.trim() ? found : fallback;
+}
 
 export default function AdminSignup() {
   const [params] = useSearchParams();
@@ -15,9 +21,15 @@ export default function AdminSignup() {
   const { content } = useSiteContent();
   const sectionStyle = useSectionStyle("invite");
   const adminCopy = content.auth.admin;
+  const invitation = content.appPages?.auth?.invitation || {};
   const messages = content.messages || {};
   const somethingWrong = messages.errors?.somethingWrong
-    || "We could not complete that action. Try again, or contact support if the problem continues. Include the reference number shown on this page.";
+    || "We could not complete that action. Try again. If it continues, contact your school administrator or use the Help Centre.";
+  const passwordMismatch = dotted(
+    content,
+    "appPages.shared.errors.passwordMismatch",
+    "The passwords you entered do not match. Check both fields and try again.",
+  );
   const savingChanges = messages.loading?.[3] || "Saving your changes...";
   const [form, setForm] = useState({
     token: params.get("token") || "", username: "", email: "",
@@ -34,7 +46,7 @@ export default function AdminSignup() {
     e.preventDefault();
     setError(null);
     if (form.password !== form.confirm) {
-      setError("Passwords do not match.");
+      setError(passwordMismatch);
       return;
     }
     setSaving(true);
@@ -45,7 +57,7 @@ export default function AdminSignup() {
       signInWithData(data);
       navigate("/admin");
     } catch (err) {
-      setError(err.message || somethingWrong);
+      setError(readableError(err, somethingWrong));
     } finally {
       setSaving(false);
     }
@@ -70,7 +82,12 @@ export default function AdminSignup() {
         </div>
 
         <form className="public-auth-card auth-card-enter" onSubmit={submit}>
-          <h2>Redeem an invitation</h2>
+          <h2>{dotted(invitation, "heading", "Redeem an invitation")}</h2>
+          <p className="muted">{dotted(
+            invitation,
+            "content",
+            "You have been invited to join KLB Elimu. Complete your account setup to access the resources and activities made available to you.",
+          )}</p>
           {error && <div className="notice error" role="alert">{error}</div>}
           <div className="form-grid">
             <label className="full">
@@ -78,9 +95,13 @@ export default function AdminSignup() {
               <input value={form.token} onChange={(e) => update("token", e.target.value)} required />
               <small className="muted">Paste the complete token supplied by your administrator.</small>
             </label>
-            <label className="full invite-preview">
-              The role and school are taken from the token; they are not chosen here.
-            </label>
+            <p className="muted full invite-preview">
+              {dotted(
+                invitation,
+                "tokenNote",
+                "Your invitation sets your role and school. You only need to enter your details and choose a password.",
+              )}
+            </p>
             <FormInput label="Username" value={form.username} onChange={(v) => update("username", v)} required />
             <FormInput label="Email (must match invitation)" type="email" value={form.email} onChange={(v) => update("email", v)} required />
             <FormInput label="First name" value={form.first_name} onChange={(v) => update("first_name", v)} required />
@@ -90,7 +111,7 @@ export default function AdminSignup() {
           </div>
           <div className="form-actions">
             <AnimatedSubmitButton disabled={saving}>
-              {saving ? savingChanges : "Create administrator account"}
+              {saving ? savingChanges : dotted(invitation, "submitLabel", "Activate Account")}
             </AnimatedSubmitButton>
           </div>
           <p className="muted" style={{ fontSize: "0.82rem" }}>

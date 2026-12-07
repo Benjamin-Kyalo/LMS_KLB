@@ -101,6 +101,72 @@ describe("site content manager", () => {
     );
   });
 
+  it("publishes the platform logo from a compact raster image", async () => {
+    vi.stubGlobal("createImageBitmap", vi.fn(async () => ({
+      width: 128,
+      height: 128,
+      close() {},
+    })));
+    const imageSrc = "/media/site-content/platform-logo/klb-test.png";
+    const content = JSON.parse(JSON.stringify(DEFAULT_SITE_CONTENT));
+    content.header.brand.logoSrc = imageSrc;
+    mocks.upload.mockResolvedValueOnce({ imageSrc, slot: "platform-logo", content });
+
+    render(<SiteContentManager />);
+    fireEvent.click(screen.getByRole("button", { name: "Photos" }));
+    const field = screen.getByLabelText("Choose a new logo for KLB Elimu logo")
+      .closest(".photo-card");
+    const file = new File(["image"], "klb-logo.png", { type: "image/png" });
+    fireEvent.change(within(field).getByLabelText("Choose a new logo for KLB Elimu logo"), {
+      target: { files: [file] },
+    });
+
+    const upload = await waitFor(() => within(field).getByRole("button", { name: "Upload logo" }));
+    fireEvent.click(upload);
+
+    await waitFor(() => expect(mocks.upload).toHaveBeenCalledWith(
+      "/theming/site-content/image/",
+      expect.any(FormData),
+      "POST",
+    ));
+    expect(mocks.upload.mock.calls[0][1].get("slot")).toBe("platform-logo");
+    expect(mocks.upload.mock.calls[0][1].get("image")).toEqual(file);
+    expect(mocks.push).toHaveBeenCalledWith(
+      expect.stringContaining("KLB Elimu logo uploaded and published"),
+      "success",
+    );
+  });
+
+  it("saves platform brand and public contact details together", async () => {
+    render(<SiteContentManager />);
+    fireEvent.click(screen.getByRole("button", { name: "Platform brand" }));
+    fireEvent.change(screen.getByLabelText("Platform name"), {
+      target: { value: "KLB Learning" },
+    });
+    fireEvent.change(screen.getByLabelText("Platform tagline"), {
+      target: { value: "Learning with a purpose." },
+    });
+    fireEvent.change(screen.getByLabelText("Contact heading"), {
+      target: { value: "Talk to us" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save site content" }));
+
+    await waitFor(() => expect(mocks.patch).toHaveBeenCalledWith(
+      "/theming/site-content/",
+      {
+        content: expect.objectContaining({
+          header: expect.objectContaining({
+            brand: expect.objectContaining({
+              name: "KLB Learning",
+              subtitle: "Learning with a purpose.",
+            }),
+          }),
+          footer: expect.objectContaining({ contactTitle: "Talk to us" }),
+        }),
+      },
+    ));
+  });
+
   it("blocks an undersized photo before calling the upload API", async () => {
     vi.stubGlobal("createImageBitmap", vi.fn(async () => ({
       width: 236,

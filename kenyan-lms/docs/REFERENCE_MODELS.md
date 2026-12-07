@@ -87,8 +87,8 @@ it exists in the current app.
   magic-byte sniffing on the server.
 - Charts should collapse gracefully on small screens via CSS grid and
   `ResponsiveContainer`; never ship a large decorative image where a bordered
-  card will do. The homepage particle headline preserves a real `<h1>` and
-  respects reduced motion.
+  card will do. Public headlines are plain visible `<h1>` elements with no
+  decorative canvas or unnecessary motion.
 - Test on a throttled connection where possible before shipping new content.
 
 Implementation details are in `docs/SYSTEM_OVERVIEW.md`. Current verification

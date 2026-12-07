@@ -5,51 +5,38 @@ import StatCard from "../components/StatCard";
 import ChartCard from "../components/ChartCard";
 import Loading from "../components/Loading";
 import RollingLabel from "../components/RollingLabel";
-import { isAdmin, isLearner, isGuardian, isTeacher } from "../utilities/roles";
+import { isLearner, isGuardian, isSuperAdmin, isTeacher } from "../utilities/roles";
 import { useTheme } from "../context/ThemeContext";
 import { useSiteContent } from "../context/SiteContentContext";
+import { useAppCopy } from "../utilities/appCopy";
 
-function stepsFor(user) {
-  if (isLearner(user)) {
-    return [
-      { title: "Continue learning", to: "/portal/courses", hint: "Pick up where you left off." },
-      { title: "Complete assignments", to: "/portal/assignments", hint: "See what is due soon." },
-      { title: "Read your books", to: "/portal/textbooks", hint: "Open your digital library." },
-    ];
-  }
-  if (isGuardian(user)) {
-    return [
-      { title: "Check progress", to: "/portal/reports", hint: "Review your learner's latest results." },
-      { title: "Read messages", to: "/portal/communications", hint: "Stay up to date with school notices." },
-      { title: "Explore resources", to: "/portal/resources", hint: "Find learning support materials." },
-    ];
-  }
-  const steps = [];
-  if (isAdmin(user)) {
-    steps.push(
-      { title: "Review teacher approvals", to: "/admin/teacher-approvals", hint: "Approve new staff accounts." },
-      { title: "Verify guardian links", to: "/admin/guardian-links", hint: "Confirm family connections." },
-    );
-  }
-  steps.push(
-    { title: "Check attendance", to: "/admin/attendance", hint: "Follow up on gaps and patterns." },
-    { title: "Plan learning", to: "/admin/courses", hint: "Keep courses and lessons current." },
-    { title: "Open full analytics", to: "/admin/analytics", hint: "See trends across attendance and results." }
-  );
-  return steps.slice(0, 4);
+function dashboardKeyFor(user) {
+  if (isLearner(user)) return "learner";
+  if (isGuardian(user)) return "parent";
+  if (isTeacher(user)) return "teacher";
+  if (isSuperAdmin(user)) return "klbAdmin";
+  return "schoolAdmin";
 }
 
 export default function Dashboard() {
   const { user } = useAuth();
   const { colors } = useTheme();
   const { content } = useSiteContent();
+  const copy = useAppCopy();
   const messages = content.messages || {};
   const overview = messages.pageIntroductions?.overview
     || "Here is a summary of the activities and information available to your account.";
   const dashboardLoading = messages.loading?.[0] || "Preparing your dashboard...";
   const somethingWrong = messages.errors?.somethingWrong
-    || "We could not complete that action. Try again, or contact support if the problem continues. Include the reference number shown on this page.";
+    || "We could not complete that action. Try again. If it continues, contact your school administrator or use the Help Centre.";
   const staffView = !(isLearner(user) || isGuardian(user));
+  const dashboardKey = dashboardKeyFor(user);
+  const welcomeValues = {
+    "First Name": user?.first_name,
+    "Teacher Name": user?.first_name,
+    "Parent Name": user?.first_name,
+    "School Name": user?.institution_name,
+  };
   const summary = useResource(staffView ? "/reports/dashboard/" : null);
   const charts = useResource(staffView ? "/reports/analytics/" : null);
 
@@ -68,7 +55,7 @@ export default function Dashboard() {
     label: item.label.length > 18 ? `${item.label.slice(0, 17)}…` : item.label,
     percentage: item.percentage,
   }));
-  const steps = stepsFor(user);
+  const learnerCardIndex = dashboardKey === "teacher" ? 5 : dashboardKey === "klbAdmin" ? 4 : 0;
 
   function refresh() {
     summary.reload();
@@ -79,9 +66,10 @@ export default function Dashboard() {
     <section>
       <div className="page-head">
         <div>
-          <div className="overline">Overview</div>
-          <h1>Karibu, {user.first_name || user.username}</h1>
-          <p>{overview}</p>
+          <div className="overline">{copy(`dashboards.${dashboardKey}.title`, "Overview")}</div>
+          <h1>{copy(`dashboards.${dashboardKey}.welcome`, `Karibu, ${user.first_name || user.username}`, welcomeValues)}</h1>
+          <p>{copy(`dashboards.${dashboardKey}.intro`, overview)}</p>
+          <p className="muted">{copy(`dashboards.${dashboardKey}.subIntro`)}</p>
         </div>
         <div className="actions">
           {staffView && (
@@ -102,7 +90,12 @@ export default function Dashboard() {
       {staffView && !summary.error && (
         <>
           <div className="stat-grid">
-            <StatCard value={summary.data?.total_learners} label="Learners" to="/admin/learners" hint="Open learner records" />
+            <StatCard
+              value={summary.data?.total_learners}
+              label={copy(`dashboards.${dashboardKey}.cards.${learnerCardIndex}`, "Learners")}
+              to="/admin/learners"
+              hint="Open learner records"
+            />
             <StatCard value={summary.data?.active_learners} label="Active learners" to="/admin/learners" hint="Open learner records" />
             <StatCard
               value={summary.data?.attendance_rate_percent != null ? `${summary.data.attendance_rate_percent}%` : "—"}
@@ -148,29 +141,6 @@ export default function Dashboard() {
           </div>
         </>
       )}
-
-      <div className="panel panel-pad roadmap" style={{ marginTop: "1.25rem" }}>
-        <div className="roadmap-heading">
-          <div className="overline">Guided path</div>
-          <h2>Start here</h2>
-          <p>A short, role-aware path through the most useful next actions.</p>
-        </div>
-        <ol className="roadmap-steps">
-          {steps.map((step, index) => (
-            <li key={step.to + step.title}>
-              <span className="roadmap-step-number" aria-hidden="true">{index + 1}</span>
-              <div className="roadmap-step-copy">
-                <strong>{step.title}</strong>
-                <p>{step.hint}</p>
-              </div>
-              <Link to={step.to} className="button-link roadmap-step-link" aria-label={`Open ${step.title}`}>
-                <RollingLabel>Open {step.title}</RollingLabel>{" "}
-                <span className="arrow" aria-hidden="true">→</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </div>
     </section>
   );
 }

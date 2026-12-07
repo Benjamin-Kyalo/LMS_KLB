@@ -22,6 +22,7 @@ const PAGE_HREFS = {
   help: "/help",
   contact: "/contact",
   faq: "/faq",
+  pricing: "/pricing",
   privacy: "/privacy",
   terms: "/terms",
   acceptableUse: "/acceptable-use",
@@ -48,6 +49,8 @@ function safeHref(value) {
 function ManagedLink({ to, children, ...rest }) {
   const href = safeHref(to);
   const newTabHintId = useId();
+  const { content } = useSiteContent();
+  const opensNewTab = content.publicPages?.ui?.opensNewTab || "Opens in a new tab";
   if (/^https:\/\//i.test(href)) {
     return (
       <>
@@ -60,7 +63,7 @@ function ManagedLink({ to, children, ...rest }) {
         >
           {children}
         </a>
-        <span id={newTabHintId} className="sr-only">Opens in a new tab</span>
+        <span id={newTabHintId} className="sr-only">{opensNewTab}</span>
       </>
     );
   }
@@ -107,6 +110,34 @@ function ActionLink({ label, href, className = "button-link" }) {
   );
 }
 
+function PricingPage({ page }) {
+  return (
+    <div className="public-info-page">
+      <section className="info-section">
+        <Paragraphs items={page.introduction} />
+      </section>
+      <section className="info-section">
+        <h2>{page.suggestedPackagesTitle}</h2>
+        <div className="public-info-cards">
+          {(page.packages || []).map((plan) => (
+            <article className="panel public-info-card" key={plan.name}>
+              <h3>{plan.name}</h3>
+              <p>{plan.description}</p>
+              {plan.accessTitle && <h4>{plan.accessTitle}</h4>}
+              <StringList items={plan.access} />
+            </article>
+          ))}
+        </div>
+      </section>
+      {page.importantPricingNote && (
+        <aside className="public-legal-note" role="note">
+          <p>{page.importantPricingNote}</p>
+        </aside>
+      )}
+    </div>
+  );
+}
+
 function GenericValue({ value }) {
   if (typeof value === "string") return <p>{value}</p>;
   if (Array.isArray(value)) {
@@ -123,10 +154,10 @@ function GenericValue({ value }) {
 // Policy pages are plain prose, lists and sections supplied by the content
 // pack. A "*Title" key is rendered as a heading together with the matching
 // body key, so newly supplied sections appear without new component code.
-// Implementer-only notes are never shown; legal-review notes are.
+// Implementer-only notes and legal-review notes are never shown.
 function isImplementerNote(pageKey, key) {
   if (/pricingNote|implementationNote|adminNote|internalNote/i.test(key)) return true;
-  return pageKey === "contact" && key === "note";
+  return key === "note";
 }
 
 function GenericContent({ pageKey, pageCopy }) {
@@ -153,13 +184,6 @@ function GenericContent({ pageKey, pageCopy }) {
             );
           }
           return <h2 key={key}>{value}</h2>;
-        }
-        if (key === "note") {
-          return (
-            <aside className="public-legal-note" role="note" key={key}>
-              <p>{String(value)}</p>
-            </aside>
-          );
         }
         return <GenericValue key={key} value={value} />;
       })}
@@ -195,7 +219,9 @@ function HelpPage({ page }) {
           placeholder={page.searchPlaceholder}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <p className="public-help-count" aria-live="polite">{matches.length} results</p>
+        <p className="public-help-count" aria-live="polite">
+          {matches.length} {content.publicPages?.ui?.results || "results"}
+        </p>
       </div>
       {(page.suggestedSearches || []).length > 0 && (
         <div className="public-help-suggestions">
@@ -275,6 +301,7 @@ function ContactPage({ page }) {
   const labels = page.fields || [];
   const categories = page.categories || [];
   const fields = CONTACT_FIELDS.filter((field) => labels[CONTACT_FIELDS.indexOf(field)]);
+  const sendingLabel = content.publicPages?.ui?.sendingEnquiry || "Sending enquiry…";
 
   const onChange = (event) => {
     const { name, value } = event.target;
@@ -362,7 +389,7 @@ function ContactPage({ page }) {
             <RollingLabel>{page.actionLabel}</RollingLabel>
           </button>
           <span className="public-contact-status" aria-live="polite">
-            {sending ? "Sending enquiry…" : ""}
+            {sending ? sendingLabel : ""}
           </span>
         </div>
       </form>
@@ -402,6 +429,12 @@ export default function PublicPage({ page = "about" }) {
               <Paragraphs items={pageCopy.introduction} />
               <Paragraphs items={pageCopy.brandMessage} className="public-brand-message" />
             </section>
+            {pageCopy.identityTitle && (
+              <section className="info-section">
+                <h2>{pageCopy.identityTitle}</h2>
+                <CardList items={pageCopy.identity} />
+              </section>
+            )}
             <section className="info-section">
               <h2>{pageCopy.approachTitle}</h2>
               <CardList items={pageCopy.approach} />
@@ -446,6 +479,7 @@ export default function PublicPage({ page = "about" }) {
 
         {page === "help" && <HelpPage page={pageCopy} />}
         {page === "faq" && <FaqPage page={pageCopy} />}
+        {page === "pricing" && <PricingPage page={pageCopy} />}
         {page === "contact" && <ContactPage page={pageCopy} />}
         {GENERIC_PAGES.has(page) && <GenericContent pageKey={page} pageCopy={pageCopy} />}
       </main>

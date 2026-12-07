@@ -1,11 +1,18 @@
 import { useState } from "react";
 import { usePagedResource, useResource } from "../hooks/useApi";
+import { useSiteContent } from "../context/SiteContentContext";
 import ResourceCard from "./ResourceCard";
 import ResourceDetail from "./ResourceDetail";
 import ResourceFilters from "./ResourceFilters";
 import RollingLabel from "./RollingLabel";
+import { readableError } from "../utilities/errorCopy";
 
-function Pagination({ page, setPage, count, pageSize, loading }) {
+function dotted(source, path, fallback = "") {
+  const found = String(path).split(".").reduce((value, key) => value?.[key], source);
+  return typeof found === "string" && found.trim() ? found : fallback;
+}
+
+function Pagination({ page, setPage, count, pageSize, loading, text }) {
   const pages = Math.max(1, Math.ceil((count || 0) / pageSize));
   if (loading && !count) return null;
   return (
@@ -16,7 +23,7 @@ function Pagination({ page, setPage, count, pageSize, loading }) {
         onClick={() => setPage(page - 1)}
         aria-label="Previous page"
       >
-        Previous
+        {text("previous", "Previous")}
       </button>
       <span>Page {page} of {pages} · {count} resource{count === 1 ? "" : "s"}</span>
       <button
@@ -25,7 +32,7 @@ function Pagination({ page, setPage, count, pageSize, loading }) {
         onClick={() => setPage(page + 1)}
         aria-label="Next page"
       >
-        Next
+        {text("next", "Next")}
       </button>
     </nav>
   );
@@ -34,18 +41,43 @@ function Pagination({ page, setPage, count, pageSize, loading }) {
 // One catalogue UI serves the public library and the authenticated portal.
 // The endpoint decides visibility; this component only presents what it returns.
 export default function ResourceCatalogue({
-  endpoint, title, overline, description, className = "", headingLevel = "h1",
+  endpoint, title, overline, description, className = "", headingLevel = "h1", ui, id,
 }) {
   const Heading = headingLevel === "h2" ? "h2" : "h1";
+  const { content } = useSiteContent();
+  const uiCopy = ui || content.publicPages?.library?.ui || {};
+  const text = (key, fallback) => dotted(uiCopy, key, fallback);
   const [selected, setSelected] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const facets = useResource("/content/facets/");
   const catalogue = usePagedResource(endpoint, { pageSize: 12, sort: "title" });
+  const endpointPath = String(endpoint || "");
+  const internal = endpointPath.includes("/content/portal/");
+  const internalLibrary = endpointPath.includes("/content/portal/resources/");
+  const libraryCopy = content.appPages?.library || {};
+  const internalCopy = libraryCopy.internal || {};
+  const searchCopy = libraryCopy.search || {};
+  const searching = Boolean(String(catalogue.query || "").trim());
   const visibleFilters = {
     ...catalogue.filters,
     level: catalogue.filters.education_level || "",
     area: catalogue.filters.learning_area || "",
   };
+
+  const heading = internalLibrary
+    ? dotted(searching ? searchCopy : internalCopy, "title", title)
+    : title;
+  const intro = internalLibrary
+    ? dotted(searching ? searchCopy : internalCopy, "intro", description)
+    : description;
+  const emptyHeading = text("noResources", "No matching resources");
+  const emptyCopy = internalLibrary
+    ? dotted(
+      searchCopy,
+      searching ? "noResults" : "noCategory",
+      text("noResourcesHint", "Try changing your search or exploring another category."),
+    )
+    : text("noResourcesHint", "Try changing your search or exploring another category.");
 
   async function refresh() {
     setRefreshing(true);
@@ -67,12 +99,12 @@ export default function ResourceCatalogue({
   }
 
   return (
-    <section className={`resource-catalogue ${className}`}>
+    <section id={id} className={`resource-catalogue ${className}`}>
       <div className="page-head">
         <div>
           {overline && <div className="overline">{overline}</div>}
-          <Heading>{title}</Heading>
-          {description && <p className="muted">{description}</p>}
+          <Heading>{heading}</Heading>
+          {intro && <p className="muted">{intro}</p>}
         </div>
         <button
           className="secondary"
@@ -81,12 +113,18 @@ export default function ResourceCatalogue({
           aria-busy={refreshing}
           disabled={refreshing}
         >
-          {refreshing ? "Refreshing…" : <RollingLabel>Refresh resources</RollingLabel>}
+          {refreshing
+            ? <RollingLabel>{text("refreshing", "Refreshing…")}</RollingLabel>
+            : <RollingLabel>{text("refresh", "Refresh")}</RollingLabel>}
         </button>
       </div>
 
-      {facets.error && <div className="notice warn" role="alert">Filters are unavailable right now: {facets.error}</div>}
+      {facets.error && (
+        <div className="notice warn" role="alert">Filters are unavailable right now. Try again.</div>
+      )}
       <ResourceFilters
+        internal={internal}
+        ui={uiCopy}
         facets={facets.data || {}}
         filters={visibleFilters}
         onFilter={handleFilter}
@@ -96,19 +134,25 @@ export default function ResourceCatalogue({
         onSort={catalogue.setSort}
       />
 
-      {catalogue.error && <div className="notice error" role="alert">{catalogue.error}</div>}
+      {catalogue.error && (
+        <div className="notice error" role="alert">
+          {readableError(catalogue.error, "We could not load resources right now. Try again.")}
+        </div>
+      )}
 
       {catalogue.loading ? (
-        <div className="panel panel-pad" role="status">Loading resources…</div>
+        <div className="panel panel-pad" role="status">
+          {text("loading", "Opening your learning resources...")}
+        </div>
       ) : catalogue.results.length === 0 ? (
         <div className="panel panel-pad">
-          <h2>No matching resources</h2>
-          <p className="muted">Try a different level, area, keyword or search term.</p>
+          <h2>{emptyHeading}</h2>
+          <p className="muted">{emptyCopy}</p>
         </div>
       ) : (
         <div className="resource-grid">
           {catalogue.results.map((resource) => (
-            <ResourceCard key={resource.id} resource={resource} onSelect={setSelected} />
+            <ResourceCard key={resource.id} resource={resource} onSelect={setSelected} ui={uiCopy} />
           ))}
         </div>
       )}
@@ -119,9 +163,10 @@ export default function ResourceCatalogue({
         count={catalogue.count}
         pageSize={12}
         loading={catalogue.loading}
+        text={text}
       />
 
-      {selected && <ResourceDetail resource={selected} onClose={() => setSelected(null)} />}
+      {selected && <ResourceDetail resource={selected} onClose={() => setSelected(null)} ui={uiCopy} />}
     </section>
   );
 }

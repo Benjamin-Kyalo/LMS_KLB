@@ -22,7 +22,7 @@ from apps.theming.site_content import (
     DEFAULT_SITE_CONTENT, PUBLIC_SITE_KEY, deep_merge, normalise_site_content,
     public_site_content,
 )
-from apps.theming.uploads import validate_site_image
+from apps.theming.uploads import BRAND_LOGO_MIN_SIZE, validate_site_image
 
 
 def active_palette():
@@ -119,9 +119,11 @@ class SiteContentView(APIView):
         return Response(public_site_content(record.content))
 
 
-# The admin Photos section writes only to these approved content paths. A slot
-# can never name an arbitrary field, so an upload cannot change wording or links.
+# The admin Photos section writes only to these approved content paths,
+# including the platform logo. A slot can never name an arbitrary field, so an
+# upload cannot change wording or links.
 SITE_IMAGE_SLOTS = {
+    "platform-logo": ("header", "brand", "logoSrc"),
     "hero": ("hero", "imageSrc"),
     "workspace-learning": ("workspaces", "cards", 0, "image"),
     "workspace-school": ("workspaces", "cards", 1, "image"),
@@ -131,6 +133,12 @@ SITE_IMAGE_SLOTS = {
     "login": ("auth", "login", "storyImageSrc"),
     "register": ("auth", "register", "storyImageSrc"),
     "tutor": ("portal", "tutorImageSrc"),
+}
+
+# A logo is a small brand mark, not a landscape photograph. Keep the same
+# byte-level checks but allow a compact raster image in that one slot.
+SITE_IMAGE_RULES = {
+    "platform-logo": {"min_size": BRAND_LOGO_MIN_SIZE, "noun": "logo"},
 }
 
 
@@ -237,7 +245,7 @@ class SiteImageUploadBase(APIView):
 
     def publish(self, request, slot, audit_action):
         upload = request.FILES.get("image") or request.FILES.get("file")
-        extension = validate_site_image(upload)
+        extension = validate_site_image(upload, **SITE_IMAGE_RULES.get(slot, {}))
         stored_name = f"site-content/{slot}/{slot}-{uuid4().hex}{extension}"
 
         path = None

@@ -118,6 +118,16 @@ describe("API error messages", () => {
         message: "The server could not complete this request. It has been logged. Please try again.",
       });
   });
+
+  it("replaces browser network failures with a readable message", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+
+    await expect(api.get("/reports/my-learners/"))
+      .rejects.toMatchObject({
+        status: 0,
+        message: "We could not reach the server. Check your connection and try again.",
+      });
+  });
 });
 
 describe("optimistic concurrency and low-bandwidth queue", () => {

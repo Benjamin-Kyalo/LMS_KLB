@@ -1,9 +1,16 @@
 import { useState } from "react";
 import { BookOpen, Search } from "lucide-react";
 import { usePagedResource } from "../hooks/useApi";
+import { useSiteContent } from "../context/SiteContentContext";
 import RollingLabel from "./RollingLabel";
+import { readableError } from "../utilities/errorCopy";
 
 const PAGE_SIZE = 12;
+
+function dotted(source, path, fallback = "") {
+  const found = String(path).split(".").reduce((value, key) => value?.[key], source);
+  return typeof found === "string" && found.trim() ? found : fallback;
+}
 
 function coverInitials(title = "") {
   return String(title)
@@ -20,7 +27,7 @@ function contextLine(book) {
     .join(" · ");
 }
 
-function Pagination({ page, setPage, count, loading }) {
+function Pagination({ page, setPage, count, loading, text }) {
   const pages = Math.max(1, Math.ceil((count || 0) / PAGE_SIZE));
   if (loading && !count) return null;
   return (
@@ -31,7 +38,7 @@ function Pagination({ page, setPage, count, loading }) {
         onClick={() => setPage(page - 1)}
         aria-label="Previous page of books"
       >
-        Previous
+        {text("previous", "Previous")}
       </button>
       <span>Page {page} of {pages} · {count} book{count === 1 ? "" : "s"}</span>
       <button
@@ -40,13 +47,13 @@ function Pagination({ page, setPage, count, loading }) {
         onClick={() => setPage(page + 1)}
         aria-label="Next page of books"
       >
-        Next
+        {text("next", "Next")}
       </button>
     </nav>
   );
 }
 
-function BookCard({ book, eager }) {
+function BookCard({ book, eager, text }) {
   const [coverFailed, setCoverFailed] = useState(false);
   const cover = book.cover_url && !coverFailed ? book.cover_url : "";
   return (
@@ -72,7 +79,7 @@ function BookCard({ book, eager }) {
       <div className="book-card-body">
         <div className="resource-card-tags">
           <span className="tag info">Book</span>
-          <span className="tag">{book.access_label || "School access"}</span>
+          <span className="tag">{book.access_label || text("schoolAccess", "School access")}</span>
         </div>
         <h3>{book.title}</h3>
         {book.subtitle && <p className="book-subtitle">{book.subtitle}</p>}
@@ -90,7 +97,10 @@ function BookCard({ book, eager }) {
 
 // Anonymous catalogue preview. The API returns only published, non-expired
 // book metadata. Chapter access and downloads stay behind school licence checks.
-export default function PublicBookShelf({ overline, title, description }) {
+export default function PublicBookShelf({ overline, title, description, ui }) {
+  const { content } = useSiteContent();
+  const uiCopy = ui || content.publicPages?.library?.ui || {};
+  const text = (key, fallback) => dotted(uiCopy, key, fallback);
   const books = usePagedResource("/content/public/books/", {
     pageSize: PAGE_SIZE,
     sort: "title",
@@ -118,7 +128,9 @@ export default function PublicBookShelf({ overline, title, description }) {
           aria-busy={refreshing}
           disabled={refreshing}
         >
-          {refreshing ? "Refreshing…" : <RollingLabel>Refresh books</RollingLabel>}
+          {refreshing
+            ? <RollingLabel>{text("refreshing", "Refreshing…")}</RollingLabel>
+            : <RollingLabel>{text("refresh", "Refresh")}</RollingLabel>}
         </button>
       </div>
 
@@ -130,7 +142,7 @@ export default function PublicBookShelf({ overline, title, description }) {
             <input
               type="search"
               value={books.query}
-              placeholder="Title, subject or publisher"
+              placeholder={text("bookSearchPlaceholder", "Search by book title, subject, grade or keyword...")}
               onChange={(event) => books.setQuery(event.target.value)}
             />
           </span>
@@ -138,19 +150,23 @@ export default function PublicBookShelf({ overline, title, description }) {
         {!books.loading && <span className="muted book-count">{books.count} available</span>}
       </div>
 
-      {books.error && <div className="notice error">{books.error}</div>}
+      {books.error && (
+        <div className="notice error" role="alert">
+          {readableError(books.error, "We could not load the book catalogue right now. Try again.")}
+        </div>
+      )}
 
       {books.loading ? (
-        <div className="panel panel-pad">Loading books…</div>
+        <div className="panel panel-pad">{text("loading", "Opening your learning resources...")}</div>
       ) : books.results.length === 0 ? (
         <div className="panel panel-pad">
-          <h3>No books found</h3>
-          <p className="muted">Try a different search, or check again after the catalogue is updated.</p>
+          <h3>{text("noBooks", "No books found")}</h3>
+          <p className="muted">{text("noBooksHint", "Try a different search, or check again after the catalogue is updated.")}</p>
         </div>
       ) : (
         <div className="book-grid">
           {books.results.map((book, index) => (
-            <BookCard key={book.id} book={book} eager={index < 4} />
+            <BookCard key={book.id} book={book} eager={index < 4} text={text} />
           ))}
         </div>
       )}
@@ -160,6 +176,7 @@ export default function PublicBookShelf({ overline, title, description }) {
         setPage={books.setPage}
         count={books.count}
         loading={books.loading}
+        text={text}
       />
     </section>
   );
