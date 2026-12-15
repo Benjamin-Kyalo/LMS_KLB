@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import PortalList from "./PortalList";
 
 vi.mock("../hooks/useApi", () => ({
@@ -23,7 +24,7 @@ describe("PortalList", () => {
 
   it("shows read-only rows with a detail view and no edit controls", async () => {
     const user = userEvent.setup();
-    render(<PortalList title="Learning resources" overline="Portal" endpoint="/content/resources/" columns={columns} />);
+    render(<MemoryRouter><PortalList title="Learning resources" overline="Portal" endpoint="/content/resources/" columns={columns} /></MemoryRouter>);
     expect(screen.getByText("Introduction to Fractions")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();

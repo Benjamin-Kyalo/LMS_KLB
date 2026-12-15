@@ -15,6 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import { useSiteContent } from "../context/SiteContentContext";
 import { useAppCopy } from "../utilities/appCopy";
 import AccessDeniedNotice from "../components/AccessDeniedNotice";
+import GlobalSearch from "../components/GlobalSearch";
 import {
   CAPABILITIES, canUseAdmin, canWriteContent, canWriteTeaching,
   hasCapability, isAdmin, isCustomRole, isSuperAdmin, isTeacher, roleLabel,
@@ -226,18 +227,18 @@ export default function DashboardLayout() {
     <div className="app-shell">
       {menuOpen && <button type="button" className="sidebar-backdrop" onClick={closeMenu} aria-label="Close navigation" />}
       <aside id="admin-sidebar" className={`app-sidebar${menuOpen ? " is-open" : ""}`}>
-        <div className="admin-brand" style={{ padding: "0 0.9rem 1rem" }}>
+        <div className="admin-brand">
           <img
             src={user?.institution_logo || "/mark.svg"}
             alt=""
             className="school-logo"
             onError={(event) => { event.currentTarget.src = "/mark.svg"; }}
           />
-          <div>
-            <div className="display" style={{ fontSize: "1.2rem", color: "var(--primary)", fontWeight: 700 }}>
+          <div className="admin-brand-copy">
+            <div className="display">
               {siteContent.app.adminBrand}
             </div>
-            <div className="muted" style={{ fontSize: "0.75rem" }}>
+            <div className="admin-brand-meta">
               {user?.institution_name || siteContent.app.adminBrand || "KLB Elimu"}
             </div>
           </div>
@@ -296,7 +297,7 @@ export default function DashboardLayout() {
             );
           })}
           {!visibleGroups.length && (
-            <p className="sidebar-empty">No pages match “{query}”.</p>
+            <p className="sidebar-empty">No pages match your search.</p>
           )}
         </nav>
         <div className="admin-sidebar-footer">
@@ -330,7 +331,8 @@ export default function DashboardLayout() {
             </ol>
           </nav>
           <div className="admin-account">
-            <div>
+            <GlobalSearch />
+            <div className="admin-account-role">
               <strong>{roleLabel(user)}</strong>
             </div>
             <button className="ghost small" onClick={handleLogout}>

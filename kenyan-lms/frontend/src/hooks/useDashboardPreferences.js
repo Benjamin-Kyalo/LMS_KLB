@@ -9,11 +9,14 @@ export function useDashboardPreferences() {
 
   useEffect(() => {
     let active = true;
-    api.get("/auth/dashboard-preferences/")
+    // Wrap in Promise.resolve so a mocked or stubbed client that returns a
+    // bare value (as some tests do) cannot throw synchronously here.
+    Promise.resolve()
+      .then(() => api.get("/auth/dashboard-preferences/"))
       .then((result) => {
-        if (active) setLayout({ hidden: result.layout?.hidden || [], order: result.layout?.order || [] });
+        if (active) setLayout({ hidden: result?.layout?.hidden || [], order: result?.layout?.order || [] });
       })
-      .catch((requestError) => { if (active) setError(requestError.message); })
+      .catch((requestError) => { if (active) setError(requestError?.message || ""); })
       .finally(() => { if (active) setLoaded(true); });
     return () => { active = false; };
   }, []);

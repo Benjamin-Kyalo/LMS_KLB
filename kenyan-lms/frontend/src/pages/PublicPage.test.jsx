@@ -85,10 +85,10 @@ describe("public information pages", () => {
     cleanup();
     renderPage("accessibility");
 
-    expect(screen.getByRole("heading", { level: 1, name: "Make Learning Work for You" }))
+    expect(screen.getByRole("heading", { level: 1, name: "Make learning work for you" }))
       .toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Accessibility settings" })).toBeTruthy();
-    expect(screen.getByText("Screen-reader compatibility")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Accessibility features" })).toBeTruthy();
+    expect(screen.getByText("Screen-reader names and live announcements")).toBeTruthy();
   });
 
   it("filters help articles with a visible count and the managed empty state", async () => {
@@ -121,21 +121,23 @@ describe("public information pages", () => {
 
     await user.click(summary);
     expect(details.open).toBe(true);
-    expect(details).toHaveTextContent("digital learning ecosystem");
+    expect(details).toHaveTextContent("digital learning environment");
   });
 
   it("renders the managed pricing page without inventing prices", () => {
     renderPage("pricing");
 
-    expect(screen.getByRole("heading", { level: 1, name: "Plans that fit your school." })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Subscription options" })).toBeTruthy();
-    for (const name of ["Starter", "School", "School Plus", "Institutional"]) {
-      expect(screen.getByRole("heading", { name })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Access and subscriptions" })).toBeTruthy();
+    expect(screen.getByText("Access is arranged with KLB.")).toBeTruthy();
+    expect(screen.getByText(
+      "KLB Elimu is provided to schools through access arrangements confirmed directly with KLB.",
+    )).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "How access is arranged" })).toBeNull();
+    for (const name of ["Starter", "School", "School Plus", "Institutional", "Subscription options"]) {
+      expect(screen.queryByRole("heading", { name })).toBeNull();
     }
-    expect(screen.getByText("For schools beginning their digital learning journey.")).toBeTruthy();
-    expect(screen.getByText("Support terms are confirmed with KLB.")).toBeTruthy();
     expect(screen.getByRole("note")).toHaveTextContent(
-      "For current pricing, learner limits, content entitlements, storage allowances and support terms, use the Help Centre contact form.",
+      "Pricing, learner limits, content entitlements, storage allowances and support terms are confirmed with KLB before access begins.",
     );
     expect(screen.queryByText(/Ksh|\$/)).toBeNull();
   });

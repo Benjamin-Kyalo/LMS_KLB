@@ -36,7 +36,7 @@ describe("library", () => {
     expect(screen.getByRole("heading", { name: "Find the next resource that makes a difference." }))
       .toBeTruthy();
     expect(screen.getByText(
-      "Explore a growing collection of available educational publications and learning resources from KLB and other approved content providers.",
+      "Explore educational publications and learning resources available in the KLB catalogue.",
     )).toBeTruthy();
     expect(screen.queryByText(/Do not display a purchase price/)).toBeNull();
 

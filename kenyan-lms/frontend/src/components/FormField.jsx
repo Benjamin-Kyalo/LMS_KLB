@@ -18,20 +18,15 @@ export default function FormField({ label, hint, error, children, full }) {
     : children;
 
   return (
-    <div className={full ? "full" : undefined}>
+    <div className={full ? "field full" : "field"}>
       <label htmlFor={childId}>
         {label}
         {required && <span className="required-mark" aria-hidden="true" />}
       </label>
-      {hint && <p id={hintId} className="muted" style={{ fontSize: "0.78rem", margin: "0 0 0.3rem" }}>{hint}</p>}
+      {hint && <p id={hintId} className="field-hint">{hint}</p>}
       {field}
       {error && (
-        <p
-          id={errorId}
-          role="alert"
-          className="muted"
-          style={{ color: "var(--bad)", fontSize: "0.8rem", margin: "0.25rem 0 0" }}
-        >
+        <p id={errorId} role="alert" className="field-error">
           {error}
         </p>
       )}

@@ -1193,7 +1193,7 @@ APP_PAGES = {
             "notifications": {"title": "You're all caught up", "message": "Important updates will appear here when they arrive."},
         },
         "firstTime": {
-            "schoolRegistration": "Your school is not just creating an account. It is preparing a learning environment. Begin by confirming the official school details.",
+            "schoolRegistration": "Confirm the official school details to begin setting up your learning environment.",
             "learnerRegistration": "Start building your learner register. You can add learners individually or import multiple records using the approved template.",
             "teacherRegistration": "Invite the teachers who will prepare lessons, manage learning activities and guide your learners.",
             "digitalLibrary": "Your library is ready to receive learning resources. Start by exploring the resources already available to your account.",
@@ -1201,15 +1201,15 @@ APP_PAGES = {
     },
     "support": {
         "accessibility": {
-            "title": "Make Learning Work for You",
-            "intro": "People learn and interact with digital content in different ways. KLB Elimu should provide practical accessibility options that help users navigate the platform comfortably.",
+            "title": "Make learning work for you",
+            "intro": "People learn and interact with digital content in different ways. KLB Elimu provides practical accessibility features that help users navigate the platform comfortably.",
             "settings": [
-                "Text size", "High contrast", "Reduced motion", "Improved text spacing",
-                "Keyboard navigation", "Screen-reader compatibility",
-                "Captions, where available", "Audio learning, where available",
+                "Keyboard navigation for every control", "Visible focus indicators",
+                "Motion that follows your reduced-motion setting", "Text that reflows when you zoom",
+                "Screen-reader names and live announcements", "Captions and audio where a resource provides them",
             ],
-            "message": "Choose the display settings that make the platform easier for you to use. Your preferences should be saved to your account where supported.",
-            "special": "Where a learner requires additional support, schools should be able to make appropriate arrangements without unnecessarily exposing sensitive personal information.",
+            "message": "The platform follows the display, zoom, contrast and motion settings you choose in your browser or operating system. If something does not behave as expected, contact your school administrator.",
+            "special": "Where a learner needs additional support, the school can make appropriate arrangements without unnecessarily exposing sensitive personal information.",
         },
         "privacy": {
             "title": "Your information deserves care.",

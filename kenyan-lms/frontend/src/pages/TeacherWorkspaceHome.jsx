@@ -1,18 +1,196 @@
+﻿import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { useResource } from "../hooks/useApi";
-import Loading from "../components/Loading";
-import { readableError } from "../utilities/errorCopy";
+import { useAuth } from "../context/AuthContext";
+import { useList, useResource } from "../hooks/useApi";
+import { useSiteContent } from "../context/SiteContentContext";
 
 export default function TeacherWorkspaceHome() {
-  const workspace = useResource("/teachers/workspace/");
-  if (workspace.loading) return <Loading label="Preparing your teaching workspace…" />;
-  const data = workspace.data || { classes: [], pending_submissions: 0, unread_messages: 0 };
-  return <section>
-    <div className="page-head"><div><div className="overline">Daily teaching</div><h1>Teacher workspace</h1><p className="muted">Your classes, attendance, learner work, and messages in one place.</p></div></div>
-    {workspace.error && <p className="notice error" role="alert">{readableError(workspace.error, "Your teaching workspace could not be loaded.")}</p>}
-    <div className="stat-grid"><div className="stat"><div className="num">{data.classes.length}</div><div className="label">Class and subject groups</div></div><div className="stat"><div className="num">{data.pending_submissions}</div><div className="label">Submissions to review</div></div><div className="stat"><div className="num">{data.unread_messages}</div><div className="label">Unread messages</div></div></div>
-    <div className="teacher-class-grid">{data.classes.map((item) => <article className="panel teacher-class-card" key={item.id}><div className="overline">{item.subject} · {item.year}</div><h2>{item.class_name}</h2>{item.term && <p className="muted">{item.term}</p>}<dl className="detail-list"><div><dt>Learners</dt><dd>{item.learner_count}</dd></div><div><dt>Attendance records</dt><dd>{item.attendance_records}</dd></div><div><dt>Work to review</dt><dd>{item.pending_submissions}</dd></div></dl>{item.courses.length > 0 && <div><h3>Courses</h3><ul>{item.courses.map((course) => <li key={course.id}>{course.title}</li>)}</ul></div>}<div className="actions"><Link className="button-link secondary" to={`/admin/attendance?school_class=${item.class_id}`}>Take attendance</Link><Link className="button-link ghost" to="/admin/submissions">Review work</Link></div></article>)}</div>
-    {!data.classes.length && <div className="panel panel-pad"><h2>No class assignments yet</h2><p className="muted">Once a school administrator assigns a class and subject, your daily teaching information will appear here.</p></div>}
-    <div className="panel panel-pad teacher-workspace-links"><h2>Teaching tools</h2><div className="portal-shortcuts"><Link to="/admin/assignments">Create or review assignments</Link><Link to="/admin/communications">Message families</Link><Link to="/admin/curriculum">Plan a curriculum lesson</Link><Link to="/admin/timetable">View timetable</Link></div></div>
-  </section>;
+  const { user } = useAuth();
+  const { get } = useSiteContent();
+  const roleNames = new Set((user?.roles || []).map((role) => String(role.name || "").toUpperCase()));
+  const teacherView = roleNames.has("TEACHER");
+  const guardianView = roleNames.has("GUARDIAN");
+  const staffView = teacherView || roleNames.has("SCHOOL_ADMIN") || roleNames.has("PLATFORM_SUPER_ADMIN");
+
+  const copy = (key, fallback = "", values) => get(key, { fallback, values });
+
+  const assignments = useList("assignments");
+  const submissions = useList("submissions");
+  const announcements = useList("announcements");
+  const classes = useList("classes");
+  const classSubjects = useList("class-subjects");
+  const summary = useResource(staffView ? "/admin/summary/" : null);
+  const learners = useList("learners");
+
+  const learnerCount = (learners.data?.count ?? (learners.data?.results || learners.data || []).length) || 0;
+  const assignmentList = assignments.data?.results || assignments.data || [];
+  const submissionList = submissions.data?.results || submissions.data || [];
+  const classList = classes.data?.results || classes.data || [];
+  const classSubjectList = classSubjects.data?.results || classSubjects.data || [];
+
+  const taughtClasses = useMemo(() => {
+    if (!teacherView) return [];
+    const teacherId = user?.teacher_profile?.id;
+    if (!teacherId) return classList;
+    const ids = new Set(
+      classSubjectList
+        .filter((row) => String(row.teacher) === String(teacherId))
+        .map((row) => String(row.classroom))
+    );
+    const filtered = classList.filter((row) => ids.has(String(row.id)));
+    return filtered.length ? filtered : classList;
+  }, [teacherView, user, classList, classSubjectList]);
+
+  const pendingSubmissions = useMemo(() => {
+    return submissionList.filter((s) => String(s.status || "").toUpperCase() !== "GRADED").slice(0, 6);
+  }, [submissionList]);
+
+  const upcomingAssignments = useMemo(() => {
+    const now = new Date();
+    return assignmentList
+      .filter((a) => a.due_date && new Date(a.due_date) >= now)
+      .sort((a, b) => new Date(a.due_date) - new Date(b.due_date))
+      .slice(0, 5);
+  }, [assignmentList]);
+
+  const recentAnnouncements = (announcements.data?.results || announcements.data || []).slice(0, 3);
+  const showClasses = taughtClasses.length ? taughtClasses : classList;
+
+  return (
+    <section className="stack">
+      <div className="dashboard-hero">
+        <div>
+          <p className="eyebrow">{copy("dashboards.teacher.title", "Overview")}</p>
+          <h1>{copy("dashboards.teacher.welcome", `Karibu, ${user?.first_name || user?.username || "Teacher"}`, { TeacherName: user?.first_name || "" })}</h1>
+          <p>{copy("dashboards.teacher.intro", "Here is a summary of the activities and information available to your account.")}</p>
+          <p className="muted">{copy("dashboards.teacher.subIntro", "Manage your classes, organise learning activities and support learner progress.")}</p>
+        </div>
+        <div className="hero-side">
+          <div className="stat-panel">
+            <span className="stat-label">Classes</span>
+            <strong>{showClasses.length || 0}</strong>
+          </div>
+          <div className="stat-panel">
+            <span className="stat-label">Learners</span>
+            <strong>{learnerCount || 0}</strong>
+          </div>
+          <div className="stat-panel">
+            <span className="stat-label">To mark</span>
+            <strong>{pendingSubmissions.length}</strong>
+          </div>
+        </div>
+      </div>
+
+      {staffView && (summary.error || submissions.error || assignments.error) ? (
+        <div className="notice error" role="alert">
+          Some workspace information could not be loaded right now. You can still use the links below.
+        </div>
+      ) : null}
+
+      <div className="grid two">
+        <article className="card">
+          <p className="eyebrow">Today's classes</p>
+          <h2>Class overview</h2>
+          <p className="muted">{showClasses.length} classes with {learnerCount} linked learners.</p>
+          {showClasses.slice(0, 5).length ? (
+            <ul className="detail-list">
+              {showClasses.slice(0, 5).map((item) => (
+                <li key={item.id}>
+                  <strong>{item.name}</strong>
+                  <span className="muted"> {item.level || ""}{item.stream ? ` - ${item.stream}` : ""}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Classes assigned to you will appear here.</p>
+          )}
+          <Link className="inline-link" to="/admin/classes">Open classes</Link>
+        </article>
+
+        <article className="card">
+          <p className="eyebrow">Marking queue</p>
+          <h2>Submissions awaiting feedback</h2>
+          <p className="muted">{pendingSubmissions.length} submission{pendingSubmissions.length !== 1 ? "s" : ""} awaiting feedback.</p>
+          {pendingSubmissions.length ? (
+            <ul className="detail-list">
+              {pendingSubmissions.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.assignment_title || item.assignment_name || `Assignment ${item.assignment}`}</strong>
+                  <span className="muted"> {item.learner_name || item.learner || ""} - {item.status || "Submitted"}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Submissions that need marking will appear here.</p>
+          )}
+          <Link className="inline-link" to="/admin/submissions">Open submissions</Link>
+        </article>
+      </div>
+
+      <div className="grid two">
+        <article className="card">
+          <p className="eyebrow">Upcoming work</p>
+          <h2>Assignments due soon</h2>
+          <p className="muted">{upcomingAssignments.length} assignment{upcomingAssignments.length !== 1 ? "s" : ""} due soon.</p>
+          {upcomingAssignments.length ? (
+            <ul className="detail-list">
+              {upcomingAssignments.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.title}</strong>
+                  <span className="muted"> Due {item.due_date ? new Date(item.due_date).toLocaleDateString() : "-"}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">No upcoming assignments.</p>
+          )}
+          <Link className="inline-link" to="/admin/assignments">Open assignments</Link>
+        </article>
+
+        <article className="card">
+          <p className="eyebrow">Messages and updates</p>
+          <h2>School announcements</h2>
+          {announcements.loading ? (
+            <p className="muted">Loading announcements...</p>
+          ) : recentAnnouncements.length ? (
+            <ul className="detail-list">
+              {recentAnnouncements.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.title}</strong>
+                  <p className="muted">{item.body}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">New school announcements will appear here.</p>
+          )}
+          <Link className="inline-link" to="/admin/communications">Open communications</Link>
+        </article>
+      </div>
+
+      <article className="card">
+        <p className="eyebrow">Quick actions</p>
+        <h2>Teaching tasks</h2>
+        <div className="action-grid">
+          <Link className="action-tile" to="/admin/assignments">
+            <strong>Create or review assignments</strong>
+            <span className="muted">Set work, deadlines, and instructions.</span>
+          </Link>
+          <Link className="action-tile" to="/admin/quizzes">
+            <strong>Prepare quizzes</strong>
+            <span className="muted">Build checks for understanding.</span>
+          </Link>
+          <Link className="action-tile" to="/admin/gradebook">
+            <strong>Open gradebook</strong>
+            <span className="muted">Review marks and progress.</span>
+          </Link>
+          <Link className="action-tile" to="/admin/lessons">
+            <strong>Organise lessons</strong>
+            <span className="muted">Plan lesson content and resources.</span>
+          </Link>
+        </div>
+      </article>
+    </section>
+  );
 }
+

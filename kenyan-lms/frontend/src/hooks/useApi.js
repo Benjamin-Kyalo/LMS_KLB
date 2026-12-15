@@ -1,19 +1,35 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import { listAll, api } from "../services/api";
 
 // Load a list once, with reload support. Returns { data, loading, error, reload }.
-export function useList(path) {
+export function useList(path, params = {}, options = {}) {
   const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(path) && options.enabled !== false);
   const [error, setError] = useState(null);
+  const enabled = options.enabled !== false && Boolean(path);
+  const paramsKey = JSON.stringify(params || {});
 
   const reload = useCallback(async () => {
+    if (!enabled) {
+      setData([]);
+      setLoading(false);
+      setError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
-    try { setData(await listAll(path)); }
+    try {
+      const parsed = JSON.parse(paramsKey);
+      const query = new URLSearchParams();
+      Object.entries(parsed).forEach(([key, value]) => {
+        if (value !== "" && value !== null && value !== undefined) query.set(key, String(value));
+      });
+      const suffix = query.toString();
+      setData(await listAll(suffix ? `${path}?${suffix}` : path));
+    }
     catch (err) { setError(err.message); }
     finally { setLoading(false); }
-  }, [path]);
+  }, [path, paramsKey, enabled]);
 
   useEffect(() => { reload(); }, [reload]);
   return { data, loading, error, reload, setData };
@@ -21,7 +37,7 @@ export function useList(path) {
 
 export function useResource(path) {
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(path));
   const [error, setError] = useState(null);
 
   const reload = useCallback(async () => {

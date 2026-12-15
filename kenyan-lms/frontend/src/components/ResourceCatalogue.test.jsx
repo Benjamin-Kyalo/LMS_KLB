@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import ResourceCard from "./ResourceCard";
 import ResourceCatalogue from "./ResourceCatalogue";
 import ResourceDetail from "./ResourceDetail";
@@ -108,11 +109,13 @@ describe("resource catalogue presentation", () => {
 
   it("uses managed public empty-state wording when supplied", () => {
     render(
-      <ResourceCatalogue
-        endpoint="/content/public/resources/"
-        title="Find learning resources"
-        ui={{ noResources: "Nothing here yet", noResourcesHint: "Check back soon." }}
-      />
+      <MemoryRouter>
+        <ResourceCatalogue
+          endpoint="/content/public/resources/"
+          title="Find learning resources"
+          ui={{ noResources: "Nothing here yet", noResourcesHint: "Check back soon." }}
+        />
+      </MemoryRouter>
     );
 
     expect(screen.getByRole("heading", { name: "Nothing here yet" })).toBeTruthy();
@@ -120,7 +123,7 @@ describe("resource catalogue presentation", () => {
   });
 
   it("sends friendly level and area filters using API field names", () => {
-    render(<ResourceCatalogue endpoint="/content/public/resources/" title="Resources" />);
+    render(<MemoryRouter><ResourceCatalogue endpoint="/content/public/resources/" title="Resources" /></MemoryRouter>);
 
     fireEvent.change(screen.getByLabelText("Level"), { target: { value: "3" } });
     expect(hookMocks.setFilters).toHaveBeenCalledTimes(1);
@@ -137,7 +140,7 @@ describe("resource catalogue presentation", () => {
 
   it("uses managed signed-in search wording for the portal library", () => {
     hookMocks.query = "fractions";
-    render(<ResourceCatalogue endpoint="/content/portal/resources/" title="Learning resources" />);
+    render(<MemoryRouter><ResourceCatalogue endpoint="/content/portal/resources/" title="Learning resources" /></MemoryRouter>);
 
     expect(screen.getByRole("heading", { name: "Resources for your search" })).toBeTruthy();
     expect(screen.getByText(

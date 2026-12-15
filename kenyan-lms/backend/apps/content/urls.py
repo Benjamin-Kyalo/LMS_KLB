@@ -14,6 +14,7 @@ router.register("collections", views.ResourceCollectionViewSet, basename="resour
 router.register("embed-providers", views.EmbedProviderViewSet, basename="embedprovider")
 router.register("exercises", views.ExerciseViewSet, basename="exercise")
 router.register("exercise-attempts", views.ExerciseAttemptViewSet, basename="exerciseattempt")
+router.register("chapter-progress", views.ChapterProgressViewSet, basename="chapterprogress")
 router.register("access", views.ContentAccessViewSet, basename="contentaccess")
 router.register("available", views.AvailableTextbookViewSet, basename="availabletextbook")
 

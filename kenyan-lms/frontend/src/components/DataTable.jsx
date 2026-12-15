@@ -6,7 +6,7 @@ export default function DataTable({ columns, rows, loading, error, emptyTitle = 
   if (error) return <div className="notice error" role="alert">{error}</div>;
   if (!rows || rows.length === 0) return <EmptyState title={emptyTitle} hint={emptyHint} action={emptyAction} />;
   return (
-    <div className="panel" style={{ overflowX: "auto" }}>
+    <div className="panel table-scroll">
       <table className="data">
         <thead>
           <tr>{columns.map((c) => <th key={c.key} scope="col">{c.label}</th>)}</tr>

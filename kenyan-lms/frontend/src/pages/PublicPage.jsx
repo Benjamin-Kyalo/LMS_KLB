@@ -116,19 +116,21 @@ function PricingPage({ page }) {
       <section className="info-section">
         <Paragraphs items={page.introduction} />
       </section>
-      <section className="info-section">
-        <h2>{page.suggestedPackagesTitle}</h2>
-        <div className="public-info-cards">
-          {(page.packages || []).map((plan) => (
-            <article className="panel public-info-card" key={plan.name}>
-              <h3>{plan.name}</h3>
-              <p>{plan.description}</p>
-              {plan.accessTitle && <h4>{plan.accessTitle}</h4>}
-              <StringList items={plan.access} />
-            </article>
-          ))}
-        </div>
-      </section>
+      {page.packages?.length > 0 && (
+        <section className="info-section">
+          <h2>{page.suggestedPackagesTitle}</h2>
+          <div className="public-info-cards">
+            {page.packages.map((plan) => (
+              <article className="panel public-info-card" key={plan.name}>
+                <h3>{plan.name}</h3>
+                <p>{plan.description}</p>
+                {plan.accessTitle && <h4>{plan.accessTitle}</h4>}
+                <StringList items={plan.access} />
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       {page.importantPricingNote && (
         <aside className="public-legal-note" role="note">
           <p>{page.importantPricingNote}</p>

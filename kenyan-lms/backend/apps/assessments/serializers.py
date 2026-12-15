@@ -1,5 +1,4 @@
-"""Assessment serializers."""
-from apps.core.serializers import InstitutionCodeMixin
+﻿from apps.core.serializers import InstitutionCodeMixin
 from rest_framework import serializers
 
 from apps.assessments.models import (
@@ -28,14 +27,21 @@ class StudentQuestionSerializer(InstitutionCodeMixin, serializers.ModelSerialize
 
 class QuizQuestionSerializer(InstitutionCodeMixin, serializers.ModelSerializer):
     question_text = serializers.CharField(source="question.text", read_only=True)
+    question_type = serializers.CharField(source="question.question_type", read_only=True)
+    options = serializers.JSONField(source="question.options", read_only=True)
+    question_marks = serializers.DecimalField(source="question.marks", max_digits=5, decimal_places=2, read_only=True)
 
     class Meta:
         model = QuizQuestion
-        fields = "__all__"
+        fields = [
+            "id", "quiz", "question", "question_text", "question_type", "options",
+            "sequence", "marks", "question_marks",
+        ]
 
 
 class QuizSerializer(InstitutionCodeMixin, serializers.ModelSerializer):
     question_count = serializers.IntegerField(source="quiz_questions.count", read_only=True)
+    quiz_questions = QuizQuestionSerializer(many=True, read_only=True)
 
     class Meta:
         model = Quiz

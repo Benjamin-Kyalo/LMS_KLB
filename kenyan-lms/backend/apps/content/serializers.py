@@ -14,9 +14,9 @@ from apps.core.serializers import InstitutionCodeMixin
 from rest_framework import serializers
 
 from apps.content.models import (
-    HOSTS_BY_KIND, Chapter, ContentAccess, ContentResource, DigitalTextbook,
-    EmbedProvider, Exercise, ExerciseAttempt, Publisher, ResourceCollection, SavedResource,
-    normalise_host,
+    HOSTS_BY_KIND, Chapter, ChapterProgress, ContentAccess, ContentResource,
+    DigitalTextbook, EmbedProvider, Exercise, ExerciseAttempt, Publisher,
+    ResourceCollection, SavedResource, normalise_host,
 )
 from apps.core.constants import (
     ContentStatus, EmbedProviderKind, ResourceAccessScope, ResourceDelivery, Roles,
@@ -581,3 +581,54 @@ class ContentAccessSerializer(InstitutionCodeMixin, serializers.ModelSerializer)
             "is_active", "created_at", "updated_at",
         ]
         read_only_fields = ["created_at", "updated_at"]
+
+
+class ChapterProgressSerializer(InstitutionCodeMixin, serializers.ModelSerializer):
+    """Reading progress for one learner and one chapter."""
+
+    learner_name = serializers.CharField(source="learner.user.full_name", read_only=True)
+    chapter_title = serializers.CharField(source="chapter.title", read_only=True)
+    textbook_title = serializers.CharField(source="chapter.textbook.title", read_only=True)
+
+    class Meta:
+        model = ChapterProgress
+        fields = [
+            "id", "institution", "learner", "learner_name", "chapter", "chapter_title",
+            "textbook_title", "status", "completed_at", "created_at", "updated_at",
+        ]
+        read_only_fields = [
+            "institution", "created_at", "updated_at",
+        ]
+        extra_kwargs = {
+            "learner": {
+                "required": False,
+                "allow_null": True,
+                "default": CurrentLearnerDefault(),
+            },
+        }
+
+    def to_internal_value(self, data):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if user and user.is_authenticated and not _is_staff_user(user):
+            data = data.copy()
+            data.pop("learner", None)
+            data.pop("institution", None)
+        return super().to_internal_value(data)
+
+    def validate_learner(self, value):
+        if value is None:
+            return value
+        request = self.context.get("request")
+        if request:
+            _check_related_institution(request.user, value, "learner")
+            _check_own_learner(request.user, value)
+        return value
+
+    def validate(self, attrs):
+        status_value = attrs.get("status", getattr(self.instance, "status", "IN_PROGRESS"))
+        if status_value == "COMPLETED":
+            attrs["completed_at"] = timezone.now()
+        else:
+            attrs["completed_at"] = None
+        return attrs

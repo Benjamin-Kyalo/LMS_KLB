@@ -1,13 +1,17 @@
-/* Runtime design tokens.
+/* KLB Elimu design tokens (2.0)
  *
- * These are fallback values only. ThemeProvider applies the active palette
- * from /api/theming/active/ as --ramp-* custom properties on :root at startup,
- * so every semantic alias below follows the selected palette automatically.
- * Semantic states continue to use wording plus border weight/style rather than
- * separate red/amber/green colours.
+ * Runtime brand colours arrive from /api/theming/active/ as --ramp-* custom
+ * properties. Every neutral, line, shadow and surface below is derived from
+ * that ramp with color-mix(), so a palette change re-tints the whole product
+ * instead of only the buttons. Plain values are declared first as a fallback
+ * for engines without color-mix(); the mixed value wins where supported.
+ *
+ * Semantic states (red / green / amber / blue) stay fixed on purpose: a brand
+ * colour must never make an error look like a success. Each state is always
+ * paired with a text label, never colour alone.
  */
 :root {
-  /* Nine-step ramp. Overwritten at runtime from the server catalogue. */
+  /* ---------------------------------------------------------------- brand */
   --ramp-900: #071a33;
   --ramp-800: #0f2d52;
   --ramp-700: #1b4f82;
@@ -19,32 +23,52 @@
   --ramp-100: #fff9e8;
   --white: #ffffff;
 
-  /* Surfaces: white-dominant. Pale tints are accents, not page backgrounds. */
+  /* ------------------------------------------------------------- surfaces */
   --paper: var(--white);
   --surface: var(--white);
+  --surface-muted: #f7f8fa;
+  --surface-muted: color-mix(in srgb, var(--ramp-100) 42%, var(--white));
+  --surface-sunken: #f2f4f8;
+  --surface-sunken: color-mix(in srgb, var(--ramp-100) 68%, var(--white));
+  --canvas: #f6f7f9;
+  --canvas: color-mix(in srgb, var(--ramp-100) 34%, #f4f6f9);
+  --canvas-deep: #eef1f5;
+  --canvas-deep: color-mix(in srgb, var(--ramp-100) 58%, #eef1f5);
   --tint: var(--ramp-100);
   --tint-strong: var(--ramp-200);
   --tint-mid: var(--ramp-300);
   --tint-accent: var(--ramp-400);
-
-  /* Text: the three darkest ramp steps must reach AA contrast on white. */
+  --scrim: rgba(7, 26, 51, 0.55);
+  --scrim: color-mix(in srgb, var(--ramp-900) 55%, transparent);
+  /* ----------------------------------------------------------------- ink */
   --ink: var(--ramp-900);
   --ink-soft: var(--ramp-800);
   --ink-faint: var(--ramp-700);
+  --ink-invert: var(--white);
+  --ink-muted-invert: var(--ramp-200);
 
-  /* Lines and focus. */
-  --line: var(--ramp-100);
-  --line-strong: var(--ramp-400);
+  /* --------------------------------------------------------------- lines */
+  --line: #e6e9ef;
+  --line: color-mix(in srgb, var(--ramp-800) 13%, var(--white));
+  --line-soft: #eef0f4;
+  --line-soft: color-mix(in srgb, var(--ramp-800) 8%, var(--white));
+  --line-strong: #c9d2de;
+  --line-strong: color-mix(in srgb, var(--ramp-800) 26%, var(--white));
+  --line-invert: rgba(255, 255, 255, 0.22);
 
-  /* Actions and interactive cues. */
+  /* ------------------------------------------------------------- actions */
   --primary: var(--ramp-800);
   --primary-dark: var(--ramp-900);
   --primary-hover: var(--ramp-700);
+  --primary-soft: var(--ramp-100);
   --link: var(--ramp-700);
+  --link-hover: var(--ramp-900);
+  --accent: var(--ramp-400);
+  --accent-strong: var(--ramp-500);
+  --focus-ring: var(--ramp-700);
+  --focus-ring-invert: var(--ramp-300);
 
-  /* Semantic states use familiar fixed colours so success, warning and error
-     are recognised instantly. These are independent of the active palette;
-     brand colours still come entirely from the ramp above. */
+  /* Semantic states: fixed, familiar, and independent of the brand ramp. */
   --good: #067647;
   --good-bg: #ecfdf3;
   --good-ink: #054f31;
@@ -61,14 +85,77 @@
   --warning-bg: var(--warn-bg);
   --error-bg: var(--bad-bg);
 
-  /* Translucent values derived from the ramp at runtime. */
-  --modal-scrim: rgba(7, 26, 51, 0.55);
-  --index-tag: rgba(15, 45, 82, 0.92);
+  /* ---------------------------------------------------------------- type */
+  /* A crisp UI face for dense workspace text, the geometric brand face for
+     headings. Neither needs a network request, so the offline path stays whole. */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Century Gothic", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-body: var(--font-ui);
+  --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, "Courier New", monospace;
 
-  --radius: 6px;
-  /* Century Gothic is the preferred face. The fallbacks keep the same calm,
-     geometric feel where the font is not installed. */
-  --font-display: "Century Gothic", "Tw Cen MT", "Avenir Next", "Segoe UI", sans-serif;
-  --font-body: "Century Gothic", "Tw Cen MT", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: clamp(2.35rem, 4.6vw, 3.9rem);
+  --leading-tight: 1.14;
+  --leading-snug: 1.34;
+  --leading-normal: 1.6;
+  --tracking-wide: 0.09em;
+
+  /* --------------------------------------------------------------- space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 2.5rem;
+  --space-9: 3rem;
+  --space-10: 4rem;
+  --space-11: 5rem;
+
+  /* -------------------------------------------------------------- radius */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  /* ----------------------------------------------------------- elevation */
+  /* Shadows are tinted with the darkest ramp step so they sit in the palette. */
+  --shadow-xs: 0 1px 2px rgba(7, 26, 51, 0.06);
+  --shadow-xs: 0 1px 2px color-mix(in srgb, var(--ramp-900) 6%, transparent);
+  --shadow-sm: 0 2px 6px rgba(7, 26, 51, 0.07);
+  --shadow-sm: 0 2px 6px color-mix(in srgb, var(--ramp-900) 7%, transparent);
+  --shadow-md: 0 8px 24px rgba(7, 26, 51, 0.08);
+  --shadow-md: 0 8px 24px color-mix(in srgb, var(--ramp-900) 8%, transparent);
+  --shadow-lg: 0 18px 44px rgba(7, 26, 51, 0.14);
+  --shadow-lg: 0 18px 44px color-mix(in srgb, var(--ramp-900) 14%, transparent);
+  --shadow-xl: 0 30px 80px rgba(7, 26, 51, 0.22);
+  --shadow-xl: 0 30px 80px color-mix(in srgb, var(--ramp-900) 22%, transparent);
+  --shadow-soft: var(--shadow-md);
+  --shadow-raised: var(--shadow-lg);
+  --shadow-focus: 0 0 0 4px color-mix(in srgb, var(--ramp-700) 22%, transparent);
+
+  /* -------------------------------------------------------------- motion */
+  --ease-out: cubic-bezier(0.22, 0.7, 0.3, 1);
+  --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.2);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 260ms;
+  --dur-4: 420ms;
+
+  /* ------------------------------------------------------------- layout */
+  --page-max: 1440px;
+  --sidebar-width: 268px;
+  --topbar-height: 62px;
+  --measure: 72ch;
 }

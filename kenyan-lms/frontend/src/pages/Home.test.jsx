@@ -19,7 +19,7 @@ describe("public homepage", () => {
       .toMatch(/Give every lesson somewhere to go/);
     expect(screen.getByRole("link", { name: "Explore the Digital Library" }).getAttribute("href"))
       .toBe("/library");
-    expect(screen.getByRole("button", { name: "Students & learners" }).getAttribute("aria-pressed"))
+    expect(screen.getByRole("button", { name: "Learners" }).getAttribute("aria-pressed"))
       .toBe("true");
     expect(screen.getByRole("link", { name: "Learner workspace" }).getAttribute("href"))
       .toBe("/login?role=LEARNER");
@@ -264,7 +264,7 @@ describe("public homepage", () => {
 
     expect(screen.getByText("Built around learning. Designed for Kenyan schools.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "A better-connected way to learn." })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Everything learning needs, brought closer." }))
+    expect(screen.getByRole("heading", { name: "The work of learning, brought closer." }))
       .toBeTruthy();
     expect(screen.getByRole("heading", { name: "A good book can take learning further." }))
       .toBeTruthy();

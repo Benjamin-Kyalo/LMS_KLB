@@ -337,3 +337,38 @@ class ContentAccess(AutoReferenceModelMixin, InstitutionScopedModel):
         constraints = [
             models.UniqueConstraint(fields=["institution", "textbook"], name="unique_textbook_access")
         ]
+
+
+class ChapterProgress(InstitutionScopedModel):
+    """A learner's reading position in one textbook chapter.
+
+    Chapters belong to a textbook, but reading is tracked per learner so the
+    reader can show what has been opened and what has been finished without
+    changing the shared chapter record.
+    """
+
+    STATUS_CHOICES = [
+        ("IN_PROGRESS", "In progress"),
+        ("COMPLETED", "Completed"),
+    ]
+
+    learner = models.ForeignKey(
+        "learners.Learner", on_delete=models.CASCADE, related_name="chapter_progress",
+    )
+    chapter = models.ForeignKey(
+        Chapter, on_delete=models.CASCADE, related_name="progress_records",
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="IN_PROGRESS")
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["chapter__textbook", "chapter__sequence"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["learner", "chapter"], name="unique_chapter_progress_per_learner",
+            )
+        ]
+        indexes = [models.Index(fields=["institution", "learner", "status"])]
+
+    def __str__(self):
+        return f"{self.learner} - {self.chapter} ({self.status})"

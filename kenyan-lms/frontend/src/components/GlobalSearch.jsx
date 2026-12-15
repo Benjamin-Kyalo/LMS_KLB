@@ -18,21 +18,27 @@ export default function GlobalSearch() {
   const inputRef = useRef(null);
   const dialogRef = useRef(null);
   const isStaff = ["ADMIN", "SUPER_ADMIN", "TEACHER", "CUSTOM"].includes(user?.role);
+  const isLearner = user?.role === "LEARNER";
   const actions = useMemo(() => [
     ...(isStaff ? [
       { title: "Learners", label: "Manage learner records", to: "/admin/learners" },
       { title: "Assignments", label: "Manage assignments and submissions", to: "/admin/assignments" },
       { title: "Attendance", label: "Open attendance register", to: "/admin/attendance" },
       { title: "Messages", label: "Open school communications", to: "/admin/communications" },
-    ] : [
+    ] : isLearner ? [
       { title: "My courses", label: "Continue learning", to: "/portal/courses" },
       { title: "Assignments", label: "View work due", to: "/portal/assignments" },
       { title: "Resources", label: "Find learning material", to: "/portal/resources" },
       { title: "Study planner", label: "Plan this week", to: "/portal/study-plan" },
+    ] : [
+      { title: "Progress", label: "Review learner progress", to: "/portal/reports" },
+      { title: "Resources", label: "Find learning material", to: "/portal/resources" },
+      { title: "Messages", label: "Contact the school", to: "/portal/communications" },
+      { title: "Profile", label: "Manage your account", to: "/portal/profile" },
     ]),
     { title: "Academic calendar", label: "Exams, events, and due dates", to: isStaff ? "/admin/calendar" : "/portal/calendar" },
     { title: "Notifications", label: "Review recent updates", to: isStaff ? "/admin/notifications" : "/portal/notifications" },
-  ], [isStaff]);
+  ], [isStaff, isLearner]);
 
   useEffect(() => {
     const onKey = (event) => {
@@ -74,7 +80,7 @@ export default function GlobalSearch() {
       const encoded = encodeURIComponent(term);
       const paths = [
         ["Course", isStaff ? "/admin/courses" : "/portal/courses", `/courses/?search=${encoded}`],
-        ["Assignment", isStaff ? "/admin/assignments" : "/portal/assignments", `/courses/assignments/?search=${encoded}`],
+        ...(isStaff || isLearner ? [["Assignment", isStaff ? "/admin/assignments" : "/portal/assignments", `/courses/assignments/?search=${encoded}`]] : []),
         ["Resource", "/portal/resources", `/content/portal/resources/?keyword=${encoded}`],
         ...(isStaff ? [["Learner", "/admin/learners", `/learners/?search=${encoded}`]] : []),
       ];
@@ -98,7 +104,7 @@ export default function GlobalSearch() {
       setBusy(false);
     }, 220);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [query, isStaff]);
+  }, [query, isStaff, isLearner]);
 
   return (
     <div className="global-search-trigger">

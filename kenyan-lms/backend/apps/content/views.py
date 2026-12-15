@@ -15,11 +15,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.content.models import (
-    Chapter, ContentAccess, ContentResource, DigitalTextbook, EmbedProvider, SavedResource,
-    Exercise, ExerciseAttempt, Publisher, ResourceCollection,
+    Chapter, ChapterProgress, ContentAccess, ContentResource, DigitalTextbook, EmbedProvider,
+    SavedResource, Exercise, ExerciseAttempt, Publisher, ResourceCollection,
 )
 from apps.content.serializers import (
-    ChapterDetailSerializer, ChapterSerializer, ContentAccessSerializer,
+    ChapterDetailSerializer, ChapterProgressSerializer, ChapterSerializer, ContentAccessSerializer,
     ContentResourcePortalSerializer, ContentResourcePublicSerializer,
     ContentResourceSerializer, DigitalTextbookSerializer, EmbedProviderSerializer,
     ExerciseAttemptSerializer, ExerciseSerializer, PublisherSerializer,
@@ -486,6 +486,49 @@ class ContentAccessViewSet(AdminWriteMixin, InstitutionScopedQuerysetMixin, view
     filterset_fields = ["textbook", "is_active"]
 
 
+class ChapterProgressViewSet(InstitutionScopedQuerysetMixin, viewsets.ModelViewSet):
+    """Reading progress is learner-owned; staff may record it for a learner."""
+
+    serializer_class = ChapterProgressSerializer
+    filterset_fields = ["chapter", "learner", "status"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        user = self.request.user
+        if user.is_authenticated and not _is_staff_user(user):
+            return queryset.filter(learner__user=user)
+        return queryset
+
+    def _own_learner(self, user):
+        learner = getattr(user, "learner_profile", None)
+        if learner is None:
+            raise ValidationError("Your account is not linked to a learner profile.")
+        return learner
+
+    def perform_create(self, serializer):
+        user = self.request.user
+        if _is_staff_user(user):
+            learner = serializer.validated_data.get("learner")
+            if learner is None:
+                raise ValidationError({"learner": "This field is required for staff."})
+            serializer.save(institution=learner.institution)
+        else:
+            learner = self._own_learner(user)
+            serializer.save(institution=learner.institution, learner=learner)
+
+    def perform_update(self, serializer):
+        user = self.request.user
+        if _is_staff_user(user):
+            super().perform_update(serializer)
+        else:
+            learner = self._own_learner(user)
+            serializer.save(
+                institution=learner.institution,
+                learner=learner,
+                chapter=serializer.instance.chapter,
+            )
+
+
 class AvailableTextbookViewSet(viewsets.ReadOnlyModelViewSet):
     """Textbooks the logged-in institution is licensed to use."""
 
@@ -502,3 +545,16 @@ class AvailableTextbookViewSet(viewsets.ReadOnlyModelViewSet):
             access_grants__institution_id=user.institution_id,
             access_grants__is_active=True,
         ).distinct()
+
+    @action(detail=True, methods=["get"], url_path="read")
+    def read(self, request, pk=None):
+        """Full reading payload for one licensed title.
+
+        The licence check is the queryset above, so a learner cannot open a
+        title their institution has not been granted. Chapter text, linked
+        resources and practice items all come back in this one response to
+        keep the reader usable on a slow connection.
+        """
+        textbook = self.get_object()
+        serializer = TextbookDetailSerializer(textbook, context={"request": request})
+        return Response(serializer.data)

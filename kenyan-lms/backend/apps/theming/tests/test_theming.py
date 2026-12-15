@@ -711,7 +711,7 @@ class ThemeManagementTests(APITestCase):
         self.assertEqual(len(first.data["capabilities"]["cards"]), 4)
         self.assertEqual(first.data["steps"]["title"], "Getting started is straightforward.")
         self.assertEqual(len(first.data["steps"]["steps"]), 5)
-        self.assertEqual(first.data["closingCta"]["secondaryLabel"], "Sign In to KLB Elimu")
+        self.assertEqual(first.data["closingCta"]["secondaryLabel"], "Sign in to KLB Elimu")
         self.assertIn("info", first.data["styles"])
         self.assertEqual(
             first.data["messages"]["errors"]["invalidLogin"],
@@ -749,14 +749,11 @@ class ThemeManagementTests(APITestCase):
         self.assertEqual(response.data["appPages"]["demo"]["assignment"]["total"], 10)
         self.assertEqual(
             response.data["publicPages"]["pricing"]["pageTitle"],
-            "Plans that fit your school.",
+            "Access and subscriptions",
         )
-        self.assertEqual(
-            [plan["name"] for plan in response.data["publicPages"]["pricing"]["packages"]],
-            ["Starter", "School", "School Plus", "Institutional"],
-        )
+        self.assertEqual(response.data["publicPages"]["pricing"]["packages"], [])
         self.assertIn(
-            "For current pricing, learner limits, content entitlements",
+            "Pricing, learner limits, content entitlements",
             response.data["publicPages"]["pricing"]["importantPricingNote"],
         )
         self.assertEqual(
@@ -1251,6 +1248,78 @@ class ThemeManagementTests(APITestCase):
         self.assertEqual(
             content["appPages"]["shared"]["errors"]["submissionFailed"],
             "Your submission could not be completed. Check its status before submitting again.",
+        )
+        self.assertEqual(content["customAdminWording"], "Keep this exact note.")
+        self.assertTrue(SiteContent.objects.filter(key=migration.BACKUP_KEY).exists())
+
+        migration.restore_live_copy(apps, None)
+        record.refresh_from_db()
+        self.assertEqual(record.content, original)
+        self.assertFalse(SiteContent.objects.filter(key=migration.BACKUP_KEY).exists())
+
+    def test_copy_identity_migration_round_trips_saved_edits(self):
+        migration = importlib.import_module(
+            "apps.theming.migrations.0018_refresh_copy_identity"
+        )
+        original = deepcopy(DEFAULT_SITE_CONTENT)
+        original["hero"]["eyebrow"] = "A digital learning ecosystem"
+        original["hero"]["secondaryLabel"] = "School Registration"
+        original["capabilities"]["cards"][3]["actionLabel"] = "Explore Parent Access"
+        original["audiences"]["parents"]["actionLabel"] = "Explore Parent Access"
+        pricing = original["publicPages"]["pricing"]
+        pricing["pageTitle"] = "Plans that fit your school."
+        pricing["title"] = "Plans that fit your school."
+        pricing["introduction"] = list(migration.SHIPPED_PRICING_INTRO)
+        pricing["packages"] = [
+            {
+                "name": name,
+                "description": f"{name} description",
+                "accessTitle": "Access overview:",
+                "access": [],
+            }
+            for name in migration.SHIPPED_PACKAGE_NAMES
+        ]
+        original["publicPages"]["accessibility"]["settings"] = list(
+            migration.SHIPPED_ACCESSIBILITY_SETTINGS
+        )
+        original["appPages"]["support"]["accessibility"]["settings"] = list(
+            migration.SHIPPED_ACCESSIBILITY_SETTINGS
+        )
+        original["customAdminWording"] = "Keep this exact note."
+
+        record, _ = SiteContent.objects.get_or_create(
+            key=PUBLIC_SITE_KEY, defaults={"content": deepcopy(original)},
+        )
+        record.content = deepcopy(original)
+        record.save(update_fields=["content", "updated_at"])
+
+        migration.update_live_copy(apps, None)
+        record.refresh_from_db()
+        content = record.content
+        self.assertEqual(content["hero"]["eyebrow"], "A digital learning environment")
+        self.assertEqual(content["hero"]["secondaryLabel"], "Register your school")
+        self.assertEqual(
+            content["capabilities"]["cards"][3]["actionLabel"], "See parent access"
+        )
+        self.assertEqual(
+            content["audiences"]["parents"]["actionLabel"], "Open the parent portal"
+        )
+        self.assertEqual(content["publicPages"]["pricing"]["pageTitle"], "Access and subscriptions")
+        self.assertEqual(
+            content["publicPages"]["pricing"]["title"], "Access is arranged with KLB."
+        )
+        self.assertEqual(
+            content["publicPages"]["pricing"]["introduction"],
+            list(migration.NEW_PRICING_INTRO),
+        )
+        self.assertEqual(content["publicPages"]["pricing"]["packages"], [])
+        self.assertEqual(
+            content["publicPages"]["accessibility"]["settings"],
+            list(migration.NEW_ACCESSIBILITY_SETTINGS),
+        )
+        self.assertEqual(
+            content["appPages"]["support"]["accessibility"]["settings"],
+            list(migration.NEW_ACCESSIBILITY_SETTINGS),
         )
         self.assertEqual(content["customAdminWording"], "Keep this exact note.")
         self.assertTrue(SiteContent.objects.filter(key=migration.BACKUP_KEY).exists())

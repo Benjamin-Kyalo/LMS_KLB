@@ -1,5 +1,24 @@
 # Testing checklist
 
+## Verified — KLB design-standards compliance pass, 14 December 2026
+
+Working tree only; no commit or push. All commands were run from
+`frontend/` unless stated otherwise.
+
+| Check | Command / method | Result |
+|---|---|---|
+| Frontend suite | `npx vitest run` | **60 files / 221 tests passed** |
+| Production build | `npm run build` | Passed in 3.65s; the existing >500 kB chart chunk warning remains non-blocking |
+| Frosted glass removed | Source scan for `backdrop-filter` across `src/**/*.css` | 0 matches; the public bar, admin bar, portal header and nav, modal scrim, search backdrop, sidebar scrim and editor action bar all use solid surfaces |
+| Floating widget removed | Browser DOM check on `/admin` and `/portal` while signed in | The workspace search renders inside `.admin-account` / `.portal-account` (button 89×38 at 912px) and no fixed bottom-corner trigger remains |
+| Pointer effects removed | Source scan of `InteractionEnhancements.jsx` and `interaction-enhancements.css` | Magnetic buttons, 3D tilt and pointer spotlight are gone; only the scroll reveal, compact sticky chrome and labelled back-to-top remain |
+| Decorative treatment removed | Browser check on `/`, `/about`, `/help`, `/for-teachers` | No page grain (`body::before` = `none`), no hero ring overlay (`::after` = `none`); panel hover elevation removed, radii reduced to 4/8/10/14/16px |
+| Scroll reveal fail-safe | Source and DOM check | Threshold 0 reveals anything entering the viewport immediately, a missing `IntersectionObserver` reveals content outright, and print forces `.motion-reveal` visible |
+| Workspace search accessibility | Browser dialog check after signing in | Focus lands in the query field, the dialog exposes `role="dialog"`, `aria-modal="true"` and `aria-labelledby`, and Escape closes it |
+| Role-aware quick access | Browser dialog check as learner, guardian and platform admin | Learners get courses, assignments, resources and the planner; guardians get progress, resources, messages and profile; no quick link points to a route the role cannot open |
+| Public sweep | DOM audit of `/`, `/about`, `/help`, `/for-teachers` at 912px | No horizontal overflow (`docW` 897), 0 unnamed buttons/links, 0 images without `alt`, no console errors beyond the expected anonymous `/api/auth/me/` 401 probe |
+| Account hygiene | `has_usable_password()` after temporary sign-in checks | `platform_admin`, `benjamin_kyalo` and `demo_guardian` are back to unusable passwords |
+
 ## Verified — KLB Elimu revamp, five environments and public enquiry flow, 27 November 2026
 
 All checks below were run locally against the uncommitted working tree; no

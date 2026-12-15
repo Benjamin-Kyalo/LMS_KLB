@@ -4,7 +4,6 @@ import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { LowBandwidthProvider } from "./context/LowBandwidthContext";
 import InteractionEnhancements from "./components/InteractionEnhancements";
-import GlobalSearch from "./components/GlobalSearch";
 const ErrorBoundary = lazy(() => import("./components/ErrorBoundary"));
 const ProtectedRoute = lazy(() => import("./components/ProtectedRoute"));
 const RoleHome = lazy(() => import("./components/RoleHome"));
@@ -140,7 +139,6 @@ export default function App() {
           <BrowserRouter>
             <a className="skip-link" href="#main-content">Skip to main content</a>
             <InteractionEnhancements />
-            <GlobalSearch />
             <RouteFrame>
               <Suspense fallback={<div className="panel panel-pad">Loading…</div>}>
               <Routes>

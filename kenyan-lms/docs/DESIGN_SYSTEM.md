@@ -141,7 +141,8 @@ dependency. Keep the real heading when editing copy.
 - Display: Century Gothic / Tw Cen MT / Avenir Next / Segoe UI.
 - Body: Century Gothic / Tw Cen MT / Avenir Next / Segoe UI / system UI.
 - Mono: Cascadia Code / Consolas — numbers, codes, admission numbers.
-- Radius: 6px. Borders are thin palette tints; the primary rule under page
+- Radius: 8px default, with 4px for small inline marks and 10–16px for panels,
+  cards and dialogs. Borders are thin palette tints; the primary rule under page
   headings is the main structural device.
 - Century Gothic is the preferred face. The fallbacks keep a calm geometric
   feel where the font is not installed. The values live in
@@ -196,6 +197,16 @@ behaviour, dialog semantics, accessible names and the fixed semantic status
 colours above are preserved. The blueprint direction removed decorative rolling,
 press and route-entrance motion; no animation dependency was added and no generic
 AI-looking form template was introduced.
+
+`InteractionEnhancements` keeps only three restrained behaviours: a short
+fade-and-rise reveal for sections and cards (threshold 0, so anything entering
+the viewport reveals immediately and content stays visible if observation is
+unavailable), a compact sticky-chrome shadow after 24px of scroll, and a
+labelled back-to-top button after 520px. Pointer-follow magnetic buttons, 3D
+card tilt and pointer spotlights were removed: they added motion without helping
+navigation. Sticky chrome uses solid surfaces, not frosted glass, and the
+workspace search now sits in the admin topbar and portal header instead of a
+floating bottom-corner widget.
 
 ## Accessibility rule
 

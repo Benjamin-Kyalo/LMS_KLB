@@ -154,7 +154,7 @@ DEFAULT_SITE_CONTENT = {
     },
     "hero": {
         "overline": "KLB Elimu",
-        "eyebrow": "A digital learning ecosystem",
+        "eyebrow": "A digital learning environment",
         "title": "Give every lesson somewhere to go.",
         "description": (
             "Learning does not stop at the classroom door. KLB Elimu brings "
@@ -163,7 +163,7 @@ DEFAULT_SITE_CONTENT = {
         ),
         "primaryLabel": "Explore KLB Elimu",
         "primaryHref": "/#introduction",
-        "secondaryLabel": "School Registration",
+        "secondaryLabel": "Register your school",
         "secondaryHref": "/contact?category=School%20registration",
         "supportingStatement": "Built around learning. Designed for Kenyan schools.",
         "highlights": [
@@ -187,7 +187,7 @@ DEFAULT_SITE_CONTENT = {
         "actionHref": "/library",
     },
     "introduction": {
-        "overline": "A better-connected way to learn",
+        "overline": "Why KLB Elimu",
         "title": "A better-connected way to learn.",
         "paragraphs": [
             (
@@ -211,7 +211,7 @@ DEFAULT_SITE_CONTENT = {
     },
     "capabilities": {
         "overline": "What can you do with KLB Elimu?",
-        "title": "Everything learning needs, brought closer.",
+        "title": "The work of learning, brought closer.",
         "cards": [
             {
                 "key": "school",
@@ -220,7 +220,7 @@ DEFAULT_SITE_CONTENT = {
                     "Give your school a central place to manage learners, teachers, "
                     "classes, subjects and academic activities."
                 ),
-                "actionLabel": "Explore School Management",
+                "actionLabel": "See school tools",
                 "actionHref": "/for-schools",
             },
             {
@@ -230,7 +230,7 @@ DEFAULT_SITE_CONTENT = {
                     "Prepare lessons, share learning materials, create assignments "
                     "and follow learners' progress from one teaching workspace."
                 ),
-                "actionLabel": "Discover Teacher Tools",
+                "actionLabel": "See teaching tools",
                 "actionHref": "/for-teachers",
             },
             {
@@ -240,7 +240,7 @@ DEFAULT_SITE_CONTENT = {
                     "Access learning materials, digital books, practice activities "
                     "and assessments in one convenient place."
                 ),
-                "actionLabel": "Explore Learning",
+                "actionLabel": "See learning tools",
                 "actionHref": "/for-learners",
             },
             {
@@ -250,7 +250,7 @@ DEFAULT_SITE_CONTENT = {
                     "Help parents follow attendance, assessment results, teacher "
                     "feedback and important school announcements."
                 ),
-                "actionLabel": "Explore Parent Access",
+                "actionLabel": "See parent access",
                 "actionHref": "/for-parents",
             },
         ],
@@ -270,7 +270,7 @@ DEFAULT_SITE_CONTENT = {
         ],
         "primaryLabel": "Explore the Digital Library",
         "primaryHref": "/library",
-        "secondaryLabel": "Browse Learning Resources",
+        "secondaryLabel": "Browse learning resources",
         "secondaryHref": "/library#resources",
     },
     "audiences": {
@@ -290,7 +290,7 @@ DEFAULT_SITE_CONTENT = {
                 ),
                 "Your attention belongs in the classroom. Your tools should make the work easier.",
             ],
-            "actionLabel": "Explore the Teacher Portal",
+            "actionLabel": "Open the teacher portal",
             "actionHref": "/for-teachers",
         },
         "learners": {
@@ -308,7 +308,7 @@ DEFAULT_SITE_CONTENT = {
                 ),
                 "There is always more to discover.",
             ],
-            "actionLabel": "Explore the Learner Portal",
+            "actionLabel": "Open the learner portal",
             "actionHref": "/for-learners",
         },
         "parents": {
@@ -326,7 +326,7 @@ DEFAULT_SITE_CONTENT = {
                     "their children's education."
                 ),
             ],
-            "actionLabel": "Explore Parent Access",
+            "actionLabel": "Open the parent portal",
             "actionHref": "/for-parents",
         },
     },
@@ -367,13 +367,13 @@ DEFAULT_SITE_CONTENT = {
             "looking for better ways to support everyday learning, KLB Elimu gives "
             "you a place to begin."
         ),
-        "primaryLabel": "Register Your School",
+        "primaryLabel": "Register your school",
         "primaryHref": "/contact?category=School%20registration",
-        "secondaryLabel": "Sign In to KLB Elimu",
+        "secondaryLabel": "Sign in to KLB Elimu",
         "secondaryHref": "/login",
     },
     "trust": {
-        "overline": "Why schools choose KLB Elimu",
+        "overline": "Why KLB Elimu",
         "title": "Built for the way schools work",
         "items": [
             {
@@ -433,7 +433,7 @@ DEFAULT_SITE_CONTENT = {
                 "index": "03",
                 "title": "Curriculum tied to the classroom",
                 "copy": (
-                    "Textbooks, chapters, resources and competency based "
+                    "Textbooks, chapters, resources and competency-based "
                     "outcomes stay linked to the lessons teachers use."
                 ),
                 "image": "/images/digital-library.jpg",
@@ -442,7 +442,7 @@ DEFAULT_SITE_CONTENT = {
         ],
     },
     "routines": {
-        "overline": "A day in the ecosystem",
+        "overline": "Across the school day",
         "title": "Small routines, one shared record",
         "description": (
             "The same information follows the school day, from planning a lesson "
@@ -517,7 +517,7 @@ DEFAULT_SITE_CONTENT = {
                 "title": "Find what you need",
                 "copy": (
                     "Move between courses, records and the digital library without "
-                    "leaving the ecosystem."
+                    "leaving KLB Elimu."
                 ),
             },
         ],
@@ -593,7 +593,7 @@ DEFAULT_SITE_CONTENT = {
         "cards": [
             {
                 "key": "learners",
-                "label": "Students & learners",
+                "label": "Learners",
                 "title": "Learn at your own pace",
                 "copy": (
                     "Open your courses, assignments, quizzes and digital "
@@ -644,7 +644,7 @@ DEFAULT_SITE_CONTENT = {
                 "title": "Plan, teach and assess",
                 "copy": (
                     "Plan lessons, keep class records, mark work and use "
-                    "curriculum tools in one calm workspace."
+                    "curriculum tools in one place."
                 ),
                 "to": "/login?role=TEACHER",
                 "action": "Teacher workspace",
@@ -737,7 +737,7 @@ DEFAULT_SITE_CONTENT = {
             "title": "Learning deserves a thoughtful digital home.",
             "introduction": [
                 (
-                    "KLB Elimu is a digital learning ecosystem developed "
+                    "KLB Elimu is a digital learning environment developed "
                     "around the needs of Kenyan schools and the people who make "
                     "learning possible."
                 ),
@@ -874,7 +874,7 @@ DEFAULT_SITE_CONTENT = {
                     ),
                 },
             ],
-            "actionLabel": "Register Your School",
+            "actionLabel": "Register your school",
             "actionHref": "/contact?category=School%20registration",
         },
         "teachers": {
@@ -965,9 +965,8 @@ DEFAULT_SITE_CONTENT = {
             "title": "Find the next resource that makes a difference.",
             "introduction": [
                 (
-                    "Explore a growing collection of available educational "
-                    "publications and learning resources from KLB and other approved "
-                    "content providers."
+                    "Explore educational publications and learning resources "
+                    "available in the KLB catalogue."
                 ),
                 (
                     "Browse by education level, grade, subject, language and resource "
@@ -1181,7 +1180,7 @@ DEFAULT_SITE_CONTENT = {
                         {
                             "question": "What is KLB Elimu?",
                             "answer": (
-                                "KLB Elimu is a digital learning ecosystem "
+                                "KLB Elimu is a digital learning environment "
                                 "that brings together school management, teaching and "
                                 "learning activities, assessments and digital "
                                 "educational resources."
@@ -1352,103 +1351,61 @@ DEFAULT_SITE_CONTENT = {
             ],
         },
         "accessibility": {
-            "pageTitle": "Make Learning Work for You",
-            "title": "Make Learning Work for You",
+            "pageTitle": "Make learning work for you",
+            "title": "Make learning work for you",
             "introduction": [
                 (
                     "People learn and interact with digital content in different "
-                    "ways. KLB Elimu provides practical accessibility options that "
+                    "ways. KLB Elimu provides practical accessibility features that "
                     "help users navigate the platform comfortably."
                 )
             ],
-            "settingsTitle": "Accessibility settings",
+            "settingsTitle": "Accessibility features",
             "settings": [
-                "Text size",
-                "High contrast",
-                "Reduced motion",
-                "Improved text spacing",
-                "Keyboard navigation",
-                "Screen-reader compatibility",
-                "Captions, where available",
-                "Audio learning, where available",
+                "Keyboard navigation for every control",
+                "Visible focus indicators",
+                "Motion that follows your reduced-motion setting",
+                "Text that reflows when you zoom",
+                "Screen-reader names and live announcements",
+                "Captions and audio where a resource provides them",
             ],
             "message": (
-                "Choose the display settings that make the platform easier for you "
-                "to use. Your preferences should be saved to your account where "
-                "supported."
+                "The platform follows the display, zoom, contrast and motion "
+                "settings you choose in your browser or operating system. If "
+                "something does not behave as expected, contact your school "
+                "administrator."
             ),
             "specialSupportTitle": "Special support",
             "specialSupport": (
-                "Where a learner requires additional support, schools should be able "
-                "to make appropriate arrangements without unnecessarily exposing "
+                "Where a learner needs additional support, the school can make "
+                "appropriate arrangements without unnecessarily exposing "
                 "sensitive personal information."
             ),
         },
         "pricing": {
-            "pageTitle": "Plans that fit your school.",
-            "title": "Plans that fit your school.",
+            "pageTitle": "Access and subscriptions",
+            "title": "Access is arranged with KLB.",
             "introduction": [
                 (
-                    "Compare the subscription options below, then use the Help "
-                    "Centre to confirm current availability and pricing."
-                )
+                    "KLB Elimu is provided to schools through access "
+                    "arrangements confirmed directly with KLB."
+                ),
+                (
+                    "An arrangement sets out the learner and staff accounts, "
+                    "the learning tools and the catalogue resources available "
+                    "to a school."
+                ),
+                (
+                    "Use the Help Centre to ask about current options, learner "
+                    "numbers and pricing."
+                ),
             ],
-            "suggestedPackagesTitle": "Subscription options",
-            "packages": [
-                {
-                    "name": "Starter",
-                    "description": "For schools beginning their digital learning journey.",
-                    "accessTitle": "Access overview:",
-                    "access": [
-                        "Basic school registration.",
-                        "Limited learner and teacher accounts.",
-                        "Essential learning tools.",
-                        "Access to available introductory resources.",
-                    ],
-                },
-                {
-                    "name": "School",
-                    "description": "For schools ready to bring everyday learning activities together.",
-                    "accessTitle": "Access overview:",
-                    "access": [
-                        "School and user management.",
-                        "Teacher and learner portals.",
-                        "Lessons and assignments.",
-                        "Assessments and reports.",
-                        "Access to eligible library resources.",
-                    ],
-                },
-                {
-                    "name": "School Plus",
-                    "description": "For schools looking for more extensive learning and content capabilities.",
-                    "accessTitle": "Access overview:",
-                    "access": [
-                        "All School package features.",
-                        "Expanded digital content access.",
-                        "Advanced reporting.",
-                        "Additional storage and usage allowances.",
-                        "Support terms are confirmed with KLB.",
-                    ],
-                },
-                {
-                    "name": "Institutional",
-                    "description": (
-                        "For school networks and large education organisations "
-                        "requiring tailored arrangements."
-                    ),
-                    "accessTitle": "Access overview:",
-                    "access": [
-                        "Customised licensing.",
-                        "Multi-school management.",
-                        "Dedicated onboarding.",
-                        "Agreed integration and support arrangements.",
-                    ],
-                },
-            ],
+            "suggestedPackagesTitle": "How access is arranged",
+            "packages": [],
             "importantPricingNote": (
-                "For current pricing, learner limits, content entitlements, "
-                "storage allowances and support terms, use the Help Centre "
-                "contact form."
+                "Pricing, learner limits, content entitlements, storage "
+                "allowances and support terms are confirmed with KLB before "
+                "access begins."
             ),
         },
         "terms": {
@@ -1653,7 +1610,7 @@ DEFAULT_SITE_CONTENT = {
             },
         },
         "firstTime": {
-            "schoolRegistration": "Your school is not just creating an account. It is preparing a learning environment. Begin by confirming the official school details.",
+            "schoolRegistration": "Confirm the official school details to begin setting up your learning environment.",
             "learnerRegistration": "Start building your learner register. You can add learners individually or import multiple records using the approved template.",
             "teacherRegistration": "Invite the teachers who will prepare lessons, manage learning activities and guide your learners.",
             "digitalLibrary": "Your library is ready to receive learning resources. Start by exploring the resources already available to your account.",
@@ -1663,7 +1620,7 @@ DEFAULT_SITE_CONTENT = {
             "teacherCreated": "A new teacher account has been created. It will become active after a school administrator approves it.",
             "learnerRegistered": "A new learner has been added to your school records. Review the learner's profile to confirm that the class placement and contact details are correct.",
             "incompleteSetup": "Your school's initial setup is not yet complete. Review the outstanding items to prepare the learning environment for teachers and learners.",
-            "subscriptionReminder": "Your school's package is approaching its review date. Review the current configuration with your administrator.",
+            "subscriptionReminder": "Your school's subscription is approaching its review date. Review the current arrangement with your administrator.",
             "newClass": "You have been assigned to [Class Name]. Open your class dashboard to review the learners and assigned learning areas.",
             "newLearner": "A new learner has joined [Class Name]. Review the updated class register.",
             "submissionReceived": "[Learner Name] has submitted the assignment \"[Assignment Title]\". It is now available for review.",
@@ -1690,16 +1647,16 @@ DEFAULT_SITE_CONTENT = {
         "overline": "Public library",
         "title": "Find books and learning resources",
         "description": (
-            "Explore a growing collection of available educational publications "
-            "and learning resources from KLB and other approved content providers. "
-            "Browse by education level, grade, subject, language and resource type."
+            "Explore educational publications and learning resources available "
+            "in the KLB catalogue. Browse by education level, grade, subject, "
+            "language and resource type."
         ),
         "booksOverline": "Textbook catalogue",
         "booksTitle": "Books to explore",
         "booksDescription": (
             "See published titles from the catalogue. Full book access "
-            "depends on your school licence and is managed by your "
-            "administrator."
+            "depends on the access your school has arranged and is managed "
+            "by your administrator."
         ),
         "resourcesOverline": "Learning resources",
         "resourcesTitle": "Find learning resources",
