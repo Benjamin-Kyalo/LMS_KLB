@@ -16,7 +16,7 @@ describe("public homepage", () => {
     const { container } = render(<MemoryRouter><Home /></MemoryRouter>);
 
     expect(screen.getByRole("heading", { level: 1 }).textContent)
-      .toMatch(/Give every lesson somewhere to go/);
+      .toBe("Learning resources. Practice. Progress.");
     expect(screen.getByRole("link", { name: "Explore the Digital Library" }).getAttribute("href"))
       .toBe("/library");
     expect(screen.getByRole("button", { name: "Learners" }).getAttribute("aria-pressed"))
@@ -62,7 +62,8 @@ describe("public homepage", () => {
     expect(screen.getByAltText("Illustrative photo of students studying with laptops and books in a library")).toBeTruthy();
     expect(screen.getByAltText("Illustrative photo of a teacher helping learners in a classroom")).toBeTruthy();
     expect(screen.getByAltText("Illustrative photo of students celebrating success with a high five")).toBeTruthy();
-    expect(container.querySelector('img[src="/images/hero-community.png"]')).toBeTruthy();
+    expect(container.querySelector('img[src="/images/edukate-header.jpg"]')).toBeTruthy();
+    expect(container.querySelector('img[src="/images/edukate-about.jpg"]')).toBeTruthy();
     expect(container.querySelector('img[src="/images/insight-success.jpg"]')).toBeTruthy();
     expect(screen.getByText("Attendance, assessments and courses")).toBeTruthy();
     expect(screen.queryByLabelText("Platform at a glance")).toBeNull();

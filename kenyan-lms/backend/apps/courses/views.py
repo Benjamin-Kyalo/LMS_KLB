@@ -26,6 +26,30 @@ from apps.courses.serializers import (
     StudyPlanItemSerializer, SubmissionSerializer, is_staff_user,
 )
 from apps.learners.models import LearnerGuardian
+from apps.learners.scoping import visible_learner_ids
+
+
+def _selected_learner_scope(queryset, request, permission="can_view_academics"):
+    """Narrow a guardian's read to the learner chosen in the portal switcher.
+
+    The requested id is only ever applied inside the set the verified link
+    already permits, so a guessed id cannot widen access. Staff keep their
+    institution scope and learners keep their own-record scope.
+    """
+    user = request.user
+    if not user.is_authenticated or user.role != "GUARDIAN":
+        return queryset
+    allowed = set(visible_learner_ids(user, permission))
+    requested = request.query_params.get("learner")
+    if requested:
+        try:
+            learner_id = int(requested)
+        except (TypeError, ValueError):
+            return queryset.none()
+        if learner_id not in allowed:
+            return queryset.none()
+        return queryset.filter(learner_id=learner_id)
+    return queryset.filter(learner_id__in=allowed)
 
 
 def _require_staff_learner(serializer):
@@ -83,6 +107,8 @@ class LessonProgressViewSet(InstitutionScopedQuerysetMixin, viewsets.ModelViewSe
         queryset = super().get_queryset()
         user = self.request.user
         if user.is_authenticated and not is_staff_user(user):
+            if user.role == "GUARDIAN":
+                return _selected_learner_scope(queryset, self.request)
             return queryset.filter(learner__user=user)
         return queryset
 
@@ -215,10 +241,7 @@ class SubmissionViewSet(InstitutionScopedQuerysetMixin, viewsets.ModelViewSet):
         if not user.is_authenticated or is_staff_user(user):
             return queryset
         if user.role == "GUARDIAN":
-            learner_ids = LearnerGuardian.objects.filter(
-                guardian__user=user, is_verified=True, can_view_academics=True
-            ).values_list("learner_id", flat=True)
-            return queryset.filter(learner_id__in=learner_ids)
+            return _selected_learner_scope(queryset, self.request)
         return queryset.filter(learner__user=user)
 
     def _own_learner(self, user):

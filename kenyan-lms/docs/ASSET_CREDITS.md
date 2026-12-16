@@ -89,6 +89,34 @@ books, connected profiles and charts. It is retained but is no longer used in
 the progress/insights section, which now uses an administrator-managed photo.
 It is not derived from the reference site.
 
+## Edukate template assets (CC BY 4.0)
+
+The following illustrative photographs were taken from the user-provided
+`Edukate-v1.0.0.zip` package and republished locally under new filenames for the
+Edukate-inspired public-site layout:
+
+| Local file | Source file in the ZIP | Use |
+|---|---|---|
+| `frontend/public/images/edukate-header.jpg` | `img/header.jpg` | Public hero background |
+| `frontend/public/images/edukate-about.jpg` | `img/about.jpg` | Library feature image |
+| `frontend/public/images/edukate-feature.jpg` | `img/feature.jpg` | Reserved feature image |
+| `frontend/public/images/edukate-bg.jpg` | `img/bg-image.jpg` | Reserved section background |
+| `frontend/public/images/edukate-page-header.jpg` | `img/page-header.jpg` | Reserved public page header |
+| `frontend/public/images/edukate-course-1.jpg` | `img/courses-1.jpg` | Capability card image |
+| `frontend/public/images/edukate-course-2.jpg` | `img/courses-2.jpg` | Capability card image |
+| `frontend/public/images/edukate-course-3.jpg` | `img/courses-3.jpg` | Capability card image |
+| `frontend/public/images/edukate-course-4.jpg` | `img/courses-4.jpg` | Capability card image |
+
+Source: **Edukate — Online Education Website Template** by
+[HTML Codex](https://htmlcodex.com/), from
+`https://htmlcodex.com/online-education-website-template`. The template package
+states that it is licensed under
+[Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+Modification and commercial use are allowed with attribution, so the author and
+template credit are kept in the public footer and here. No Bootstrap, jQuery,
+Owl Carousel, Font Awesome or Google Fonts dependency was added; only the layout
+patterns and licensed image assets were adapted into the existing React/CSS app.
+
 ## Reference use
 
 `https://www.zeraki.app/` was consulted only for general public-site information

@@ -45,7 +45,7 @@ export default function Dashboard() {
   const trend = (chartData.attendance_trend || []).map((item) => ({ label: item.date.slice(5), PRESENT: item.PRESENT, ABSENT: item.ABSENT, LATE: item.LATE, EXCUSED: item.EXCUSED }));
   const exams = (chartData.exam_results || []).map((item) => ({ label: (item.label || "Exam").length > 18 ? `${(item.label || "Exam").slice(0, 17)}...` : (item.label || "Exam"), percentage: item.percentage }));
 
-  const heroImage = teacher ? "/images/teachers-lesson.jpg" : superAdmin ? "/images/ref-admin.jpg" : "/images/workspace-education.jpg";
+  const heroImage = teacher ? "/images/edukate-course-2.jpg" : superAdmin ? "/images/ref-admin.jpg" : "/images/edukate-bg.jpg";
   const heroEyebrow = copy(`dashboards.${dashboardKey}.title`, "Overview");
 
   const statCards = (
@@ -101,7 +101,7 @@ export default function Dashboard() {
           </div>
         </div>
         <div className="role-hero-media">
-          <img src={heroImage} alt={teacher ? "Teacher guiding learners in class" : superAdmin ? "Administrator reviewing school operations" : "Learners and teachers in a school environment"} loading="lazy" />
+          <img src={heroImage} alt={teacher ? "Illustrative photo of a teacher preparing learning materials" : superAdmin ? "Administrator reviewing school operations" : "Illustrative photo of a school learning environment"} loading="lazy" />
         </div>
       </div>
       <DashboardWidgetSettings sections={sections.map(({ id, label }) => ({ id, label }))} layout={preferences.layout} setLayout={preferences.setLayout} save={preferences.save} saving={preferences.saving} error={preferences.error} />

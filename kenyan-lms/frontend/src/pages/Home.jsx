@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   BarChart3, BookOpen, Check, ClipboardList, GraduationCap, Library, Search,
   ShieldCheck, Users, Wifi,
@@ -99,6 +99,8 @@ function WorkspaceCard({ item }) {
 
 export default function Home() {
   const { content } = useSiteContent();
+  const navigate = useNavigate();
+  const [libraryQuery, setLibraryQuery] = useState("");
   const roles = content.roles?.cards || [];
   const [selectedRoleKey, setSelectedRoleKey] = useState(roles[0]?.key || "");
   const [announcementDismissed, setAnnouncementDismissed] = useState(false);
@@ -196,6 +198,27 @@ export default function Home() {
                 <RollingLabel>{hero.secondaryLabel}</RollingLabel>
               </ManagedLink>
             </div>
+            <form
+              className="hero-search"
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const keyword = libraryQuery.trim();
+                navigate(keyword ? `/library?keyword=${encodeURIComponent(keyword)}` : "/library");
+              }}
+            >
+              <label className="sr-only" htmlFor="hero-library-search">
+                {hero.searchLabel || "Search the KLB learning library"}
+              </label>
+              <input
+                id="hero-library-search"
+                type="search"
+                value={libraryQuery}
+                onChange={(event) => setLibraryQuery(event.target.value)}
+                placeholder={hero.searchPlaceholder || "Search textbooks, resources and activities"}
+              />
+              <button type="submit">{hero.searchButton || "Search"}</button>
+            </form>
             <ul className="hero-highlights">
               {(hero.highlights || []).map((item) => (
                 <li key={item}><Check size={16} strokeWidth={2.4} aria-hidden="true" /> {item}</li>
@@ -262,6 +285,9 @@ export default function Home() {
             {(capabilities.cards || []).map((card) => (
               <li className="capability-card" key={card.key || card.title}>
                 <article>
+                  {card.imageSrc && (
+                    <img className="capability-image" src={card.imageSrc} alt={card.imageAlt || ""} loading="lazy" />
+                  )}
                   <h3>{card.title}</h3>
                   <p>{card.copy}</p>
                   {card.actionLabel && (
@@ -300,8 +326,12 @@ export default function Home() {
               )}
             </div>
           </div>
-          <div className="library-feature-visual" aria-hidden="true">
-            <Library size={72} strokeWidth={1.2} />
+          <div className="library-feature-visual">
+            {libraryFeature.imageSrc ? (
+              <img src={libraryFeature.imageSrc} alt={libraryFeature.imageAlt || ""} loading="lazy" />
+            ) : (
+              <Library size={72} strokeWidth={1.2} aria-hidden="true" />
+            )}
           </div>
         </section>
 

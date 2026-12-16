@@ -56,6 +56,7 @@ export default function PublicFooter() {
   const sectionStyle = useSectionStyle("footer");
   const credit = footer.credit || {};
   const creditText = `${credit.prefix || ""}${credit.linkLabel || ""}${credit.suffix || ""}`.trim();
+  const designCreditHintId = useId();
   const backToTop = () => {
     window.scrollTo({ top: 0, behavior: "auto" });
   };
@@ -92,6 +93,19 @@ export default function PublicFooter() {
               {credit.suffix}
             </span>
           )}
+          <p className="public-footer-design-credit">
+            Interface patterns and photography adapted from{" "}
+            <a
+              href="https://htmlcodex.com/online-education-website-template"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-describedby={designCreditHintId}
+            >
+              Edukate by HTML Codex
+            </a>{" "}
+            under CC BY 4.0.
+          </p>
+          <span id={designCreditHintId} className="sr-only">Opens in a new tab</span>
           {footer.closingLine && <p className="public-footer-closing">{footer.closingLine}</p>}
           {footer.disclaimer && <p className="public-footer-disclaimer">{footer.disclaimer}</p>}
         </div>

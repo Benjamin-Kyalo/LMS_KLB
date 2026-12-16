@@ -258,9 +258,19 @@ def my_invoices(request):
     if user.role == Roles.LEARNER:
         invoices = FeeInvoice.objects.filter(learner__user=user)
     elif user.role == Roles.GUARDIAN:
-        invoices = FeeInvoice.objects.filter(
-            learner_id__in=visible_learner_ids(user, "can_view_fees")
-        )
+        allowed_ids = set(visible_learner_ids(user, "can_view_fees"))
+        requested = request.query_params.get("learner")
+        if requested:
+            try:
+                learner_id = int(requested)
+            except (TypeError, ValueError):
+                learner_id = None
+            invoices = (
+                FeeInvoice.objects.filter(learner_id=learner_id)
+                if learner_id in allowed_ids else FeeInvoice.objects.none()
+            )
+        else:
+            invoices = FeeInvoice.objects.filter(learner_id__in=allowed_ids)
     elif is_staff_user(user) or has_capability(user, Capabilities.FEES_MANAGE):
         learner_id = request.query_params.get("learner")
         if not learner_id:

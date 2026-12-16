@@ -33,10 +33,11 @@ describe("library", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "The KLB Digital Library" }))
       .toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Find the next resource that makes a difference." }))
-      .toBeTruthy();
+    expect(screen.getByRole("heading", {
+      name: "Explore educational resources, interactive textbooks and learning materials.",
+    })).toBeTruthy();
     expect(screen.getByText(
-      "Explore educational publications and learning resources available in the KLB catalogue.",
+      "Browse by education level, grade, subject, language and resource type to find material relevant to your learning needs.",
     )).toBeTruthy();
     expect(screen.queryByText(/Do not display a purchase price/)).toBeNull();
 

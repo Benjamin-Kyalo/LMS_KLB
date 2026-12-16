@@ -1914,3 +1914,284 @@ label > input, label > select, label > textarea { margin-top: 0.3rem; }
 .portal-nav-link.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 @media (max-width:980px){.role-hero,.portal-hero{grid-template-columns:1fr}.role-hero-media,.portal-hero-media{min-height:220px}.role-hero-media img,.portal-hero-media img{min-height:220px}}
 @media (max-width:720px){.role-hero,.portal-hero{padding:20px}.role-hero-stats,.portal-summary-grid{grid-template-columns:1fr}.image-band{grid-template-columns:1fr}.app-main{padding:16px}}
+
+/* ------------------------------------------------- Edukate-inspired public layer
+ * Layout cues from the credited Edukate template: photographic hero with a
+ * working search field, dashed section eyebrows, image-led capability cards and
+ * a dark closing footer. No Bootstrap/jQuery/carousel dependency was added.
+ */
+.public-topbar { border-top: 4px solid var(--edu-blue-strong); }
+.public-brand strong { color: var(--edu-ink); }
+.public-nav-link:hover { color: var(--edu-blue-strong); border-bottom-color: var(--edu-coral-bright); }
+.public-nav-primary {
+  background: var(--edu-blue-strong);
+  border-color: var(--edu-blue-strong);
+  color: #fff;
+}
+.public-nav-primary:hover { background: var(--edu-coral); border-color: var(--edu-coral); color: #fff; }
+
+.public-hero,
+.public-hero.section-styled {
+  min-height: 520px;
+  background: linear-gradient(rgba(18, 15, 45, .9), rgba(18, 15, 45, .9)), url("/images/edukate-header.jpg") center / cover no-repeat;
+}
+.public-hero h1,
+.public-hero.section-styled h1 {
+  max-width: 18ch;
+  color: #fff;
+  font-size: clamp(2.6rem, 5.5vw, 4.35rem);
+  letter-spacing: -.025em;
+}
+.public-hero p,
+.public-hero.section-styled p { color: #fff; }
+.public-hero .overline { color: var(--ramp-200); }
+.hero-eyebrow { background: var(--edu-blue-strong); border-color: transparent; color: #fff; }
+.hero-supporting-statement { color: #ffe1a8; font-weight: 650; }
+.hero-highlights li,
+.public-hero.section-styled .hero-highlights li { color: #fff; }
+.hero-highlights svg { color: #ffd27a; }
+
+.hero-search {
+  display: flex;
+  align-items: stretch;
+  width: min(100%, 640px);
+  margin-top: var(--space-6);
+  padding: 4px;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: 0 12px 28px rgba(7, 26, 51, .22);
+}
+.hero-search label { margin: 0; }
+.hero-search input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: .85rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: var(--edu-ink);
+  font-size: var(--text-sm);
+  box-shadow: none;
+}
+.hero-search input:focus { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+.hero-search button {
+  flex: 0 0 auto;
+  padding: .85rem 1.6rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--edu-coral);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.hero-search button:hover { background: #a92f3d; }
+.public-hero-panel { background: rgba(18, 15, 45, .9); }
+
+.public-introduction > .overline,
+.public-capabilities > .overline,
+.public-library-feature .library-feature-copy > .overline,
+.public-audience > .overline,
+.public-steps > .overline {
+  position: relative;
+  display: inline-block;
+  padding-bottom: .5rem;
+  color: var(--edu-coral);
+  font-weight: 750;
+}
+.public-introduction > .overline::after,
+.public-capabilities > .overline::after,
+.public-library-feature .library-feature-copy > .overline::after,
+.public-audience > .overline::after,
+.public-steps > .overline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 2px dashed var(--edu-coral-bright);
+}
+.public-introduction h2,
+.public-capabilities h2,
+.public-library-feature h2,
+.public-audience h2,
+.public-steps h2 { color: var(--edu-ink); }
+
+.public-trust .trust-icon {
+  border-radius: 2px;
+  background: var(--edu-blue-strong);
+  color: #fff;
+}
+.capability-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 1.25rem; }
+.capability-card,
+.capability-card.section-styled {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--edu-blue-strong);
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(7, 26, 51, .06);
+}
+.capability-card > article { display: flex; flex-direction: column; gap: .5rem; padding: 1.15rem; }
+.capability-image { display: block; width: 100%; height: 190px; object-fit: cover; }
+.capability-card h3 { color: var(--edu-ink); }
+.capability-card p,
+.capability-card.section-styled p { color: var(--ink-soft); }
+.capability-card .button-link,
+.capability-card.section-styled .button-link {
+  align-self: stretch;
+  justify-content: center;
+  margin-top: auto;
+  background: var(--edu-blue-strong);
+  border-color: var(--edu-blue-strong);
+  color: #fff;
+  text-align: center;
+}
+.capability-card .button-link:hover,
+.capability-card.section-styled .button-link:hover {
+  background: var(--edu-coral);
+  border-color: var(--edu-coral);
+  color: #fff;
+}
+
+.public-library-feature {
+  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1rem, 6vw, 5rem);
+  background: var(--edu-light);
+  border-bottom: 1px solid var(--line);
+}
+.library-feature-visual {
+  min-height: 300px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #fff;
+}
+.library-feature-visual img { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: cover; }
+.library-feature-copy p { color: var(--ink-soft); }
+
+.public-footer { border-top: 4px solid var(--edu-coral-bright); }
+.public-footer-design-credit { margin: .45rem 0; color: var(--ramp-200); font-size: var(--text-2xs); }
+.public-footer-design-credit a { color: #fff; border-bottom: 1px solid rgba(255, 255, 255, .4); }
+
+@media (max-width: 980px) {
+  .public-hero,
+  .public-hero.section-styled { min-height: 460px; }
+  .capability-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .capability-grid { grid-template-columns: 1fr; }
+  .hero-search { flex-direction: column; }
+  .hero-search button { width: 100%; }
+  .public-hero-panel { display: none; }
+}
+
+/* --------------------------------------------- Edukate-inspired workspace layer
+ * The same restrained cues used on the public site now carry into the five
+ * signed-in workspaces: navy photographic banner, coral accent, squared cards,
+ * dashed section-title underline and colour-coded stat strips. All values come
+ * from live records; no template charts, carousel or testimonial copy is added.
+ */
+.role-hero {
+  position: relative;
+  min-height: 300px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-left: 5px solid var(--edu-coral);
+  border-radius: 2px;
+  background: var(--edu-ink);
+  color: #fff;
+}
+.role-hero-copy { position: relative; z-index: 2; padding: clamp(24px, 4vw, 44px); }
+.role-hero-copy .overline {
+  display: inline-block;
+  padding-bottom: 6px;
+  color: #ffd27a;
+  font-weight: 750;
+  border-bottom: 2px dashed var(--edu-coral-bright);
+}
+.role-hero-copy h1 {
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.15rem);
+  letter-spacing: -.02em;
+}
+.role-hero-copy p { color: rgba(255, 255, 255, .92); }
+.role-hero-copy .muted { color: #c7d2e6; }
+.role-hero-actions .button-link,
+.role-hero-actions a.button-link {
+  border: 1px solid var(--edu-coral);
+  border-radius: 2px;
+  background: var(--edu-coral);
+  color: #fff;
+}
+.role-hero-actions .button-link:hover,
+.role-hero-actions a.button-link:hover { background: #a92f3d; border-color: #a92f3d; color: #fff; }
+.role-hero-actions .secondary,
+.role-hero-actions a.secondary {
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 2px;
+  background: transparent;
+  color: #fff;
+}
+.role-hero-actions .secondary:hover,
+.role-hero-actions a.secondary:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.role-hero-media { position: relative; min-height: 100%; border: 0; border-radius: 0; background: var(--edu-ink); }
+.role-hero-media::after { content: ""; position: absolute; inset: 0; background: rgba(18, 15, 45, .24); pointer-events: none; }
+.role-hero-media img { width: 100%; height: 100%; min-height: 300px; border: 0; object-fit: cover; filter: saturate(.9); }
+.role-hero-stat {
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .12);
+}
+.role-hero-stat .num { color: #fff; }
+.role-hero-stat .label { color: #d7dfee; }
+
+.section-head h2 { position: relative; display: inline-block; padding-bottom: 7px; color: var(--edu-ink); font-family: var(--font-display); }
+.section-head h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 64px;
+  border-top: 2px dashed var(--edu-coral-bright);
+}
+.section-head p { color: var(--ink-soft); }
+
+.action-card,
+.panel,
+.stat-card,
+.stat,
+.course-card,
+.portal-shortcuts a { border-radius: 2px; }
+.action-card { border-top: 3px solid var(--edu-blue-strong); box-shadow: 0 2px 10px rgba(18, 15, 45, .06); }
+.action-card:nth-child(2), .stat:nth-child(2), .stat-card:nth-child(2) { border-top-color: var(--edu-coral); }
+.action-card:nth-child(3), .stat:nth-child(3), .stat-card:nth-child(3) { border-top-color: #b87900; }
+.action-card:nth-child(4), .stat:nth-child(4), .stat-card:nth-child(4) { border-top-color: #147a5b; }
+.action-card-icon { border-radius: 2px; background: var(--edu-blue-strong); color: #fff; font-family: var(--font-display); }
+.action-card h3 { color: var(--edu-ink); }
+.action-card p { color: var(--ink-soft); }
+.stat .num, .stat-card .num { color: var(--edu-ink); font-size: 1.7rem; }
+.stat .label, .stat-card .label { color: var(--ink-soft); }
+.stat-hint { color: var(--ink-faint); font-size: var(--text-xs); }
+
+.app-sidebar { background: var(--edu-ink); border-right: 4px solid var(--edu-blue-strong); }
+.admin-topbar { border-top: 3px solid var(--edu-blue-strong); }
+.admin-nav-link.active,
+.portal-nav-link.active { background: var(--edu-blue-strong); border-color: var(--edu-blue-strong); color: #fff; }
+.course-card { border-top: 3px solid var(--edu-blue-strong); }
+.course-card-media { position: relative; height: 170px; background: var(--edu-ink); }
+.course-card-media::after { content: ""; position: absolute; inset: 0; background: rgba(18, 15, 45, .22); pointer-events: none; }
+.course-card-body h3 { color: var(--edu-ink); }
+
+@media (max-width: 980px) {
+  .role-hero { grid-template-columns: 1fr; }
+  .role-hero-media { min-height: 220px; }
+  .role-hero-media img { min-height: 220px; }
+}
+@media (max-width: 640px) {
+  .role-hero-copy { padding: 22px 18px; }
+  .role-hero-copy h1 { font-size: 1.8rem; }
+  .role-hero-stat { padding: 10px; }
+}

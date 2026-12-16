@@ -1,6 +1,7 @@
 ﻿import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useList } from "../hooks/useApi";
+import usePortalChild from "../hooks/usePortalChild";
 import { api } from "../services/api";
 import Modal from "../components/Modal";
 import Loading from "../components/Loading";
@@ -16,17 +17,28 @@ export default function Textbooks({ resourcesTo = "/portal/resources" }) {
   const { data, loading, error, reload } = useList("/content/available/");
   const { push } = useToast();
   const { user } = useAuth();
+  const child = usePortalChild();
   const learner = isLearner(user);
   const [detail, setDetail] = useState(null);
   const [detailError, setDetailError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedChapter, setSelectedChapter] = useState(null);
   const [chapterBusy, setChapterBusy] = useState(false);
+  const [chapterProgress, setChapterProgress] = useState({});
 
   async function open(id) {
     setDetailError(null);
-    try { setDetail(await api.get(`/content/available/${id}/read/`)); }
-    catch (err) { setDetailError(err.message); }
+    try {
+      const [book, progress] = await Promise.all([
+        api.get(`/content/available/${id}/read/`),
+        learner || child.isGuardian
+          ? api.get(`/content/chapter-progress/${child.learnerQuery}`).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+      setDetail(book);
+      const rows = Array.isArray(progress) ? progress : progress?.results || [];
+      setChapterProgress(Object.fromEntries(rows.map((row) => [String(row.chapter), row])));
+    } catch (err) { setDetailError(err.message); }
   }
 
   async function refresh() {
@@ -45,22 +57,21 @@ export default function Textbooks({ resourcesTo = "/portal/resources" }) {
 
   async function markChapter(status) {
     if (!selectedChapter || !detail) return;
-    const learnerId = user?.learner_profile?.id;
-    if (!learnerId) {
-      push("Your account is not linked to a learner profile, so reading progress cannot be saved.", "warn");
-      return;
-    }
     setChapterBusy(true);
     try {
-      await api.post("/content/chapter-progress/", {
+      // The API derives the learner from the signed-in account, so retries
+      // cannot be redirected to another learner record.
+      const saved = await api.post("/content/chapter-progress/mark/", {
         chapter: selectedChapter.id,
-        learner: learnerId,
         status,
         ...(status === "COMPLETED" ? { completed_at: new Date().toISOString() } : {}),
       });
+      setChapterProgress((current) => ({
+        ...current,
+        [String(selectedChapter.id)]: saved,
+      }));
       push(status === "COMPLETED" ? "Chapter marked as completed." : "Chapter marked as in progress.", "success");
     } catch (err) {
-      // if already exists, try patch via list lookup is not available; show friendly message
       push(err.message || "Could not save reading progress.", "error");
     } finally {
       setChapterBusy(false);
@@ -76,6 +87,9 @@ export default function Textbooks({ resourcesTo = "/portal/resources" }) {
           <div className="overline">Digital publishing</div>
           <h1>Textbook library</h1>
           <p className="muted">Open licensed textbooks, read chapters, and keep track of your learning.</p>
+          {child.isGuardian && (
+            <p className="muted">Viewing resources for {child.selectedLearner?.learner_name || "the selected learner"}. Reading progress belongs to the learner.</p>
+          )}
         </div>
         <div className="actions">
           <button className="secondary" onClick={refresh} aria-busy={refreshing} disabled={refreshing}>
@@ -120,6 +134,21 @@ export default function Textbooks({ resourcesTo = "/portal/resources" }) {
       {detail && (
         <Modal title={detail.title} onClose={() => { setDetail(null); setSelectedChapter(null); }}>
           <p className="muted">{detail.description || "No description provided."}</p>
+          {learner && (detail.chapters || []).length > 0 && (
+            <button
+              className="secondary small"
+              type="button"
+              onClick={() => {
+                const chapters = detail.chapters || [];
+                const next = chapters.find((chapter) => chapterProgress[String(chapter.id)]?.status === "IN_PROGRESS")
+                  || chapters.find((chapter) => chapterProgress[String(chapter.id)]?.status !== "COMPLETED")
+                  || chapters[0];
+                readChapter(next);
+              }}
+            >
+              Continue reading
+            </button>
+          )}
           {(detail.chapters || []).length === 0 && <p className="muted">This title has no chapters yet.</p>}
           <div style={{ display: "grid", gap: "0.75rem", marginTop: "0.75rem" }}>
             {(detail.chapters || []).map((chapter) => (
@@ -130,6 +159,11 @@ export default function Textbooks({ resourcesTo = "/portal/resources" }) {
                     <div className="muted" style={{ fontSize: "0.85rem", marginTop: "0.2rem" }}>
                       {(chapter.exercises || []).length} exercises - {(chapter.resources || []).length} resources
                     </div>
+                    {learner && chapterProgress[String(chapter.id)] && (
+                      <span className={`tag ${chapterProgress[String(chapter.id)].status === "COMPLETED" ? "good" : "warn"}`}>
+                        {chapterProgress[String(chapter.id)].status === "COMPLETED" ? "Completed" : "In progress"}
+                      </span>
+                    )}
                   </div>
                   <button
                     className="small"

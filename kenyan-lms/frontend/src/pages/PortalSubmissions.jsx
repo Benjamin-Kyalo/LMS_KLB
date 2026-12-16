@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useList } from "../hooks/useApi";
 import useTableControls from "../hooks/useTableControls";
+import usePortalChild from "../hooks/usePortalChild";
 import { api } from "../services/api";
 import { isLearner } from "../utilities/roles";
 import { formatDateTime } from "../utilities/format";
@@ -24,8 +25,16 @@ function statusTag(row) {
 export default function PortalSubmissions() {
   const { user } = useAuth();
   const { push } = useToast();
-  const { data, loading, error, reload } = useList("/courses/submissions/");
-  const controls = useTableControls(data);
+  const child = usePortalChild();
+  const { data, loading, error, reload } = useList(
+    "/courses/submissions/", child.learnerParams,
+  );
+  // The API applies the same verified-link filter; keep this client-side
+  // safeguard so a cached list can never show the wrong child's work.
+  const rows = child.selectedLearnerId
+    ? data.filter((row) => String(row.learner) === String(child.selectedLearnerId))
+    : data;
+  const controls = useTableControls(rows);
   const [detail, setDetail] = useState(null);
   const [resubmitting, setResubmitting] = useState(null);
   const [answer, setAnswer] = useState("");
@@ -78,8 +87,14 @@ export default function PortalSubmissions() {
       <div className="page-head">
         <div>
           <div className="overline">Learning</div>
-          <h1>My submissions</h1>
+          <h1>{child.isGuardian ? "Learner submissions" : "My submissions"}</h1>
           <p>Read returned feedback and, where allowed, send a new attempt.</p>
+          {child.isGuardian && (
+            <p className="muted">
+              Viewing {child.selectedLearner?.learner_name || "the selected learner"}.
+              {" "}Only verified school links can see this work.
+            </p>
+          )}
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-﻿{
+{
     "header":  {
                    "brand":  {
                                  "mark":  "KLB",
@@ -166,12 +166,15 @@
                  "secondaryLabel":  "Register your school",
                  "secondaryHref":  "/contact?category=School%20registration",
                  "supportingStatement":  "Built around learning. Designed for Kenyan schools.",
+                 "searchLabel":  "Search the KLB learning library",
+                 "searchPlaceholder":  "Search textbooks, resources and activities",
+                 "searchButton":  "Search",
                  "highlights":  [
                                     "Learning resources, classroom activities and assessments",
                                     "A place for teachers, learners, schools and families",
                                     "More ways to make every learning moment count"
                                 ],
-                 "imageSrc":  "/images/hero-community.png",
+                 "imageSrc":  "/images/edukate-header.jpg",
                  "imageAlt":  "Illustrative photo of a teacher helping learners in a classroom",
                  "imageCaption":  "One school record, with the right view for every learner, teacher and guardian."
              },
@@ -198,6 +201,8 @@
                                            "key":  "school",
                                            "title":  "Manage your school",
                                            "copy":  "Give your school a central place to manage learners, teachers, classes, subjects and academic activities.",
+                                           "imageSrc":  "/images/edukate-course-1.jpg",
+                                           "imageAlt":  "Illustrative photo of a school learning activity",
                                            "actionLabel":  "See school tools",
                                            "actionHref":  "/for-schools"
                                        },
@@ -205,6 +210,8 @@
                                            "key":  "teacher",
                                            "title":  "Make lessons count",
                                            "copy":  "Prepare lessons, share learning materials, create assignments and follow learners\u0027 progress from one teaching workspace.",
+                                           "imageSrc":  "/images/edukate-course-2.jpg",
+                                           "imageAlt":  "Illustrative photo of a teacher preparing learning materials",
                                            "actionLabel":  "See teaching tools",
                                            "actionHref":  "/for-teachers"
                                        },
@@ -212,6 +219,8 @@
                                            "key":  "learner",
                                            "title":  "Learn beyond the classroom",
                                            "copy":  "Access learning materials, digital books, practice activities and assessments in one convenient place.",
+                                           "imageSrc":  "/images/edukate-course-3.jpg",
+                                           "imageAlt":  "Illustrative photo of learners working together",
                                            "actionLabel":  "See learning tools",
                                            "actionHref":  "/for-learners"
                                        },
@@ -219,6 +228,8 @@
                                            "key":  "parent",
                                            "title":  "Keep families connected",
                                            "copy":  "Help parents follow attendance, assessment results, teacher feedback and important school announcements.",
+                                           "imageSrc":  "/images/edukate-course-4.jpg",
+                                           "imageAlt":  "Illustrative photo of a family learning together",
                                            "actionLabel":  "See parent access",
                                            "actionHref":  "/for-parents"
                                        }
@@ -235,7 +246,9 @@
                            "primaryLabel":  "Explore the Digital Library",
                            "primaryHref":  "/library",
                            "secondaryLabel":  "Browse learning resources",
-                           "secondaryHref":  "/library#resources"
+                           "secondaryHref":  "/library#resources",
+                           "imageSrc":  "/images/edukate-about.jpg",
+                           "imageAlt":  "Illustrative photo of learners studying together"
                        },
     "audiences":  {
                       "teachers":  {
@@ -601,7 +614,7 @@
                                    "dismiss":  "Dismiss",
                                    "chooseRole":  "Choose a role to preview",
                                    "results":  "results",
-                                   "sendingEnquiry":  "Sending enquiryâ€¦",
+                                   "sendingEnquiry":  "Sending enquiry…",
                                    "workspaceDashboard":  "dashboard",
                                    "menu":  "Menu",
                                    "closeMenu":  "Close menu",
@@ -2860,7 +2873,7 @@
                      "demo":  {
                                   "intro":  "The worked examples below are editable learning content. They are not official KLB publications or approved curriculum resources.",
                                   "unit":  {
-                                               "title":  "Mathematics Foundations â€” Working with Fractions",
+                                               "title":  "Mathematics Foundations — Working with Fractions",
                                                "area":  "Mathematics",
                                                "level":  "Primary",
                                                "grade":  "Grade 5",
@@ -3051,23 +3064,23 @@
                                            },
                                   "otherCourses":  [
                                                        {
-                                                           "title":  "English Language â€” Reading for Understanding",
+                                                           "title":  "English Language — Reading for Understanding",
                                                            "intro":  "Explore short reading passages, identify key ideas, develop vocabulary and practise answering questions about what you have read."
                                                        },
                                                        {
-                                                           "title":  "Science â€” Discovering the World Around Us",
+                                                           "title":  "Science — Discovering the World Around Us",
                                                            "intro":  "Explore familiar natural and physical phenomena through observation, questions and simple learning activities."
                                                        },
                                                        {
-                                                           "title":  "Social Studies â€” Understanding Our Communities",
+                                                           "title":  "Social Studies — Understanding Our Communities",
                                                            "intro":  "Explore how people, places and communities connect, and learn how our surroundings influence everyday life."
                                                        },
                                                        {
-                                                           "title":  "English Language â€” Writing with Purpose",
+                                                           "title":  "English Language — Writing with Purpose",
                                                            "intro":  "Practise organising ideas, constructing clear sentences and communicating information through writing."
                                                        },
                                                        {
-                                                           "title":  "Digital Literacy â€” Using Technology Responsibly",
+                                                           "title":  "Digital Literacy — Using Technology Responsibly",
                                                            "intro":  "Explore basic digital skills, safe technology use and responsible participation in digital environments."
                                                        }
                                                    ],

@@ -35,6 +35,7 @@ from apps.core.permissions import (
 from apps.core.viewsets import AdminWriteMixin, ContentWriteMixin, InstitutionScopedQuerysetMixin
 from apps.curriculum.models import EducationLevel, LearningArea
 from apps.institutions.models import SchoolClass, Subject
+from apps.learners.scoping import visible_learner_ids
 
 
 class CanWriteResource(BasePermission):
@@ -496,6 +497,19 @@ class ChapterProgressViewSet(InstitutionScopedQuerysetMixin, viewsets.ModelViewS
         queryset = super().get_queryset()
         user = self.request.user
         if user.is_authenticated and not _is_staff_user(user):
+            if user.role == Roles.GUARDIAN:
+                # Guardians read only through a verified academic-access link.
+                allowed = set(visible_learner_ids(user, "can_view_academics"))
+                requested = self.request.query_params.get("learner")
+                if requested:
+                    try:
+                        learner_id = int(requested)
+                    except (TypeError, ValueError):
+                        return queryset.none()
+                    if learner_id not in allowed:
+                        return queryset.none()
+                    return queryset.filter(learner_id=learner_id)
+                return queryset.filter(learner_id__in=allowed)
             return queryset.filter(learner__user=user)
         return queryset
 
@@ -527,6 +541,73 @@ class ChapterProgressViewSet(InstitutionScopedQuerysetMixin, viewsets.ModelViewS
                 learner=learner,
                 chapter=serializer.instance.chapter,
             )
+
+    @action(detail=False, methods=["post"], url_path="mark")
+    def mark(self, request):
+        """Idempotent reading progress update, safe to retry on slow links."""
+        chapter_id = request.data.get("chapter")
+        if not chapter_id:
+            raise ValidationError({"chapter": "This field is required."})
+        chapter = get_object_or_404(self._chapter_queryset(request.user), pk=chapter_id)
+
+        status_value = request.data.get("status", "IN_PROGRESS")
+        valid = {choice for choice, _ in ChapterProgress.STATUS_CHOICES}
+        if status_value not in valid:
+            raise ValidationError({"status": "Choose a valid progress status."})
+
+        completed_at = request.data.get("completed_at")
+        if status_value == "COMPLETED" and completed_at:
+            from django.utils.dateparse import parse_datetime
+
+            completed_at = parse_datetime(str(completed_at)) or timezone.now()
+        elif status_value == "COMPLETED":
+            completed_at = timezone.now()
+        else:
+            completed_at = None
+
+        requested_learner = request.data.get("learner")
+        if _is_staff_user(request.user):
+            if not requested_learner:
+                raise ValidationError({"learner": "This field is required for staff."})
+            from apps.learners.models import Learner
+            from apps.reports.scoping import scoped_institution_id
+
+            learner = get_object_or_404(
+                Learner.objects.filter(
+                    institution_id=scoped_institution_id(request.user) or request.user.institution_id
+                ),
+                pk=requested_learner,
+            )
+        else:
+            learner = self._own_learner(request.user)
+
+        progress, _created = ChapterProgress.objects.update_or_create(
+            chapter=chapter,
+            learner=learner,
+            institution=learner.institution or chapter.institution,
+            defaults={"status": status_value, "completed_at": completed_at},
+        )
+        return Response(
+            ChapterProgressSerializer(progress, context={"request": request}).data
+        )
+
+    def _chapter_queryset(self, user):
+        if _is_staff_user(user):
+            from apps.reports.scoping import scoped_institution_id
+
+            institution_id = scoped_institution_id(user)
+            if institution_id is None:
+                return Chapter.objects.all()
+            return Chapter.objects.filter(
+                textbook__access_grants__institution_id=institution_id
+            ).distinct()
+        # Learners/guardians can only mark chapters from titles their
+        # institution can access (the same rule as the reader endpoint).
+        return Chapter.objects.filter(
+            textbook__status="PUBLISHED",
+            textbook__access_grants__institution_id=user.institution_id,
+            textbook__access_grants__is_active=True,
+        ).distinct()
 
 
 class AvailableTextbookViewSet(viewsets.ReadOnlyModelViewSet):
